@@ -1,5 +1,6 @@
 package com.trello.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ public class BoardList {
     @Column(nullable = false)
     private int position;
 
+    @JsonManagedReference
     @OneToMany(mappedBy = "list", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC")
     private List<Card> cards = new ArrayList<>();

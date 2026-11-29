@@ -1,0 +1,79 @@
+package com.trello.backend.service;
+
+import com.trello.backend.entity.BoardList;
+import com.trello.backend.entity.Card;
+import com.trello.backend.repository.BoardListRepository;
+import com.trello.backend.repository.CardRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional
+public class CardService {
+
+    private final CardRepository cardRepository;
+    private final BoardListRepository boardListRepository;
+
+    public CardService(CardRepository cardRepository, BoardListRepository boardListRepository) {
+        this.cardRepository = cardRepository;
+        this.boardListRepository = boardListRepository;
+    }
+
+    public Card createCard(Long listId, String title, String memo) {
+        BoardList list = boardListRepository.findById(listId)
+                .orElseThrow(() -> new RuntimeException("List not found: " + listId));
+        int position = cardRepository.findByListOrderByPositionAsc(list).size();
+        Card card = new Card();
+        card.setTitle(title);
+        card.setMemo(memo);
+        card.setPosition(position);
+        card.setList(list);
+        return cardRepository.save(card);
+    }
+
+    public Card updateCard(Long id, String title, String memo) {
+        Card card = cardRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Card not found: " + id));
+        card.setTitle(title);
+        card.setMemo(memo);
+        return cardRepository.save(card);
+    }
+
+    public void deleteCard(Long id) {
+        cardRepository.deleteById(id);
+    }
+
+    // カードをリスト間移動 or リスト内並び替え（D&D用）
+    public Card moveCard(Long cardId, Long targetListId, int targetPosition) {
+        Card card = cardRepository.findById(cardId)
+                .orElseThrow(() -> new RuntimeException("Card not found: " + cardId));
+        BoardList targetList = boardListRepository.findById(targetListId)
+                .orElseThrow(() -> new RuntimeException("List not found: " + targetListId));
+
+        // 元のリストのカードを詰める
+        BoardList sourceList = card.getList();
+        if (!sourceList.getId().equals(targetListId)) {
+            List<Card> sourceCards = cardRepository.findByListOrderByPositionAsc(sourceList);
+            sourceCards.remove(card);
+            for (int i = 0; i < sourceCards.size(); i++) {
+                sourceCards.get(i).setPosition(i);
+            }
+            cardRepository.saveAll(sourceCards);
+        }
+
+        // 移動先のカードのpositionをずらす
+        List<Card> targetCards = cardRepository.findByListOrderByPositionAsc(targetList);
+        targetCards.remove(card);
+        targetCards.add(targetPosition, card);
+        for (int i = 0; i < targetCards.size(); i++) {
+            targetCards.get(i).setPosition(i);
+        }
+        cardRepository.saveAll(targetCards);
+
+        card.setList(targetList);
+        card.setPosition(targetPosition);
+        return cardRepository.save(card);
+    }
+}
