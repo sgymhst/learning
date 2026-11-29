@@ -1,6 +1,5 @@
 package com.trello.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -21,7 +20,6 @@ public class Card {
     @Column(nullable = false)
     private int position;
 
-    @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "list_id", nullable = false)
     private BoardList list;

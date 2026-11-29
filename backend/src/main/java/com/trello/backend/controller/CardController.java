@@ -1,8 +1,8 @@
 package com.trello.backend.controller;
 
 import com.trello.backend.dto.CardRequest;
+import com.trello.backend.dto.CardResponse;
 import com.trello.backend.dto.MoveCardRequest;
-import com.trello.backend.entity.Card;
 import com.trello.backend.service.CardService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,28 +17,24 @@ public class CardController {
         this.cardService = cardService;
     }
 
-    // POST /api/lists/{listId}/cards — カード作成
     @PostMapping("/lists/{listId}/cards")
-    public Card createCard(@PathVariable Long listId, @RequestBody CardRequest request) {
-        return cardService.createCard(listId, request.getTitle(), request.getMemo());
+    public CardResponse createCard(@PathVariable Long listId, @RequestBody CardRequest request) {
+        return CardResponse.from(cardService.createCard(listId, request.title(), request.memo()));
     }
 
-    // PUT /api/cards/{id} — カード更新
     @PutMapping("/cards/{id}")
-    public Card updateCard(@PathVariable Long id, @RequestBody CardRequest request) {
-        return cardService.updateCard(id, request.getTitle(), request.getMemo());
+    public CardResponse updateCard(@PathVariable Long id, @RequestBody CardRequest request) {
+        return CardResponse.from(cardService.updateCard(id, request.title(), request.memo()));
     }
 
-    // DELETE /api/cards/{id} — カード削除
     @DeleteMapping("/cards/{id}")
     public ResponseEntity<Void> deleteCard(@PathVariable Long id) {
         cardService.deleteCard(id);
         return ResponseEntity.noContent().build();
     }
 
-    // PATCH /api/cards/{id}/move — カード移動（リスト間 / リスト内並び替え共用）
     @PatchMapping("/cards/{id}/move")
-    public Card moveCard(@PathVariable Long id, @RequestBody MoveCardRequest request) {
-        return cardService.moveCard(id, request.getTargetListId(), request.getTargetPosition());
+    public CardResponse moveCard(@PathVariable Long id, @RequestBody MoveCardRequest request) {
+        return CardResponse.from(cardService.moveCard(id, request.targetListId(), request.targetPosition()));
     }
 }
