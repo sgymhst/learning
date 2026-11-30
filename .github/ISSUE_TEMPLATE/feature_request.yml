@@ -1,0 +1,41 @@
+name: 機能追加
+description: 新機能の実装リクエスト
+title: "feat: "
+labels: ["feature"]
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: 概要
+      description: 何を実装したいか、一言で書いてください
+      placeholder: 例) カード作成フォームを実装する
+    validations:
+      required: true
+
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景・目的
+      description: なぜこの機能が必要か
+      placeholder: 例) ユーザーがタスクを追加できるようにするため（US-1対応）
+    validations:
+      required: true
+
+  - type: textarea
+    id: requirements
+    attributes:
+      label: 要件・実装内容
+      description: 具体的に何を作るか
+      placeholder: |
+        - カード作成フォームを表示する「+」ボタンを追加
+        - タイトル入力欄と「保存」ボタンを実装
+        - 空のタイトルは保存不可にする
+    validations:
+      required: true
+
+  - type: input
+    id: related_requirements
+    attributes:
+      label: 対応する要件
+      description: 要件定義書の機能番号（例: F-1, US-1）
+      placeholder: 例) F-1, US-1

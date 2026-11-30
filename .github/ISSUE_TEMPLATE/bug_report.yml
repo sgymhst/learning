@@ -1,0 +1,44 @@
+name: バグ報告
+description: 不具合・期待通りに動かない挙動の報告
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: 概要
+      description: バグを一言で説明してください
+      placeholder: 例) カードを削除すると画面がリロードされる
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: バグを再現するための手順を書いてください
+      placeholder: |
+        1. ボード画面を開く
+        2. カード右上の削除ボタンをクリック
+        3. 確認ダイアログで「OK」を押す
+        4. → ページが再読み込みされてしまう
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待する動作
+      description: 本来どう動くべきか
+      placeholder: 例) ページ再読み込みなしにカードが削除される
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際の動作
+      description: 実際に起きていること
+      placeholder: 例) ページがリロードされ、他のカードの入力内容が失われる
+    validations:
+      required: true
