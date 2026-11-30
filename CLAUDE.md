@@ -55,12 +55,12 @@ masterブランチ上での`git commit`や`git push origin master`は実行し�
 
 ---
 
-## 4. コミットメッセージ規則
+## 4. Issue・コミットメッセージ規則
 
-**Conventional Commits形式:**
+**Conventional Commits形式（スコープ必須）:**
 
 ```
-{type}: {変更内容の要約（日本語可）}
+{type}({scope}): {変更内容の要約（日本語可）}
 ```
 
 | タイプ | 意味 |
@@ -72,11 +72,19 @@ masterブランチ上での`git commit`や`git push origin master`は実行し�
 | `test` | テスト |
 | `chore` | ビルド・設定変更 |
 
+| スコープ | 対象領域 |
+|---|---|
+| `frontend` | HTML / CSS / JavaScript |
+| `backend` | Spring Boot API |
+| `docs` | ドキュメント類 |
+| `config` | 設定・インフラ・CI |
+
 **例:**
 ```
-feat: カード作成APIエンドポイントを実装
-fix: カード削除時にリストが更新されないバグを修正
-docs: APIエンドポイント一覧をREADMEに追記
+feat(frontend): カード作成フォームを実装
+fix(backend): カード削除時にリストが更新されないバグを修正
+docs(docs): APIエンドポイント一覧をREADMEに追記
+chore(config): GitHubワークフロールールを追加
 ```
 
 ---
