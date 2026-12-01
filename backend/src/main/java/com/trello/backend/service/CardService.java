@@ -21,6 +21,12 @@ public class CardService {
         this.boardListRepository = boardListRepository;
     }
 
+    public List<Card> getCardsByListId(Long listId) {
+        BoardList list = boardListRepository.findById(listId)
+                .orElseThrow(() -> new RuntimeException("List not found: " + listId));
+        return cardRepository.findByListOrderByPositionAsc(list);
+    }
+
     public Card createCard(Long listId, String title, String memo) {
         BoardList list = boardListRepository.findById(listId)
                 .orElseThrow(() -> new RuntimeException("List not found: " + listId));
