@@ -7,6 +7,9 @@ import com.trello.backend.service.CardService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api")
 public class CardController {
@@ -15,6 +18,13 @@ public class CardController {
 
     public CardController(CardService cardService) {
         this.cardService = cardService;
+    }
+
+    @GetMapping("/lists/{listId}/cards")
+    public List<CardResponse> getCardsByListId(@PathVariable Long listId) {
+        return cardService.getCardsByListId(listId).stream()
+                .map(CardResponse::from)
+                .collect(Collectors.toList());
     }
 
     @PostMapping("/lists/{listId}/cards")
