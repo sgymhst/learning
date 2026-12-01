@@ -106,13 +106,18 @@ Closes #5
 ## 6. 作業フロー（全体）
 
 ```
-1. gh issue create         # Issueを作成
+1. gh issue create                            # Issueを作成
 2. git checkout -b feature/issue-{N}-{name}  # ブランチ作成
 3. コード変更
 4. git add {ファイル}
 5. git commit -m "feat: ..."
 6. git push origin feature/issue-{N}-{name}
-7. gh pr create            # PRを作成 (Closes #N を本文に含める)
+7. gh pr create                               # PRを作成 (Closes #N を本文に含める)
+8. （レビュー・マージはGitHub上で実施）
+9. git checkout master                        # masterに戻る
+10. git pull origin master                    # masterを最新に更新
+11. git branch -d feature/issue-{N}-{name}   # ローカルブランチを削除
+12. git push origin --delete feature/issue-{N}-{name}  # リモートブランチを削除
 ```
 
 ---
