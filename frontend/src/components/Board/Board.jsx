@@ -2,7 +2,7 @@ import List from '../List/List'
 import AddList from '../AddList/AddList'
 import styles from './Board.module.css'
 
-export default function Board({ lists, onAddCard, onAddList, onUpdateList, onDeleteList, onDeleteCard }) {
+export default function Board({ lists, onAddCard, onAddList, onUpdateList, onDeleteList, onDeleteCard, onOpenCard }) {
   return (
     <div className={styles.board}>
       {lists.map(list => (
@@ -13,6 +13,7 @@ export default function Board({ lists, onAddCard, onAddList, onUpdateList, onDel
           onUpdateList={onUpdateList}
           onDeleteList={onDeleteList}
           onDeleteCard={onDeleteCard}
+          onOpenCard={onOpenCard}
         />
       ))}
       <AddList onAdd={onAddList} />

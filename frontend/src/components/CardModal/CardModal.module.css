@@ -1,0 +1,119 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  background-color: var(--color-card-bg);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  position: relative;
+}
+
+.closeBtn {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  line-height: 1;
+}
+
+.closeBtn:hover {
+  background-color: rgba(9, 30, 66, 0.08);
+  color: var(--color-text);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.titleInput {
+  padding: var(--space-sm);
+  border: 2px solid #dfe1e6;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+  color: var(--color-text);
+}
+
+.titleInput:focus {
+  border-color: var(--color-primary);
+}
+
+.memoInput {
+  padding: var(--space-sm);
+  border: 2px solid #dfe1e6;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  outline: none;
+  resize: vertical;
+  color: var(--color-text);
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.memoInput:focus {
+  border-color: var(--color-primary);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-xs);
+}
+
+.saveBtn {
+  padding: var(--space-sm) var(--space-lg);
+  background-color: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.saveBtn:hover {
+  background-color: #0041a3;
+}
+
+.deleteBtn {
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.deleteBtn:hover {
+  background-color: rgba(222, 53, 11, 0.08);
+}
