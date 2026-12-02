@@ -5,7 +5,25 @@
 }
 
 .error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
   color: #fff;
   padding: var(--space-lg);
   font-size: 14px;
+}
+
+.retryButton {
+  padding: var(--space-xs) var(--space-md);
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.retryButton:hover {
+  background-color: rgba(255, 255, 255, 0.3);
 }
