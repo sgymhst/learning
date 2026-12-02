@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchLists, createList, updateList, deleteList } from './api/listsApi'
-import { createCard, updateCard, deleteCard } from './api/cardsApi'
+import { createCard, updateCard, deleteCard, moveCard } from './api/cardsApi'
 import Header from './components/Header/Header'
 import Board from './components/Board/Board'
 import CardModal from './components/CardModal/CardModal'
@@ -44,6 +44,13 @@ export default function App() {
     setDeleteTarget({ type: 'list', id })
   }
 
+  const handleCardMove = async (cardId, targetListId, targetPosition) => {
+    await moveCard(cardId, { targetListId, targetPosition })
+    // 移動後はAPIから最新状態を取得して同期
+    const updated = await fetchLists()
+    setLists(updated)
+  }
+
   const handleUpdateCard = async (id, { title, memo }) => {
     const updated = await updateCard(id, { title, memo })
     setLists(prev => prev.map(list => ({
@@ -85,6 +92,7 @@ export default function App() {
           onDeleteList={handleDeleteList}
           onDeleteCard={handleDeleteCard}
           onOpenCard={setSelectedCard}
+          onCardMove={handleCardMove}
         />
       )}
       {selectedCard && (

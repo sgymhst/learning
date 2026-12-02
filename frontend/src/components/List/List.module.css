@@ -29,3 +29,7 @@
 .footer {
   padding: var(--space-sm);
 }
+
+.ghost {
+  opacity: 0.4;
+}
