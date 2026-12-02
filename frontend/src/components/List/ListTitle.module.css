@@ -1,0 +1,39 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  flex: 1;
+  cursor: pointer;
+}
+
+.input {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 2px var(--space-xs);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.deleteBtn {
+  background: none;
+  border: none;
+  color: var(--color-text-subtle);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-sm);
+  line-height: 1;
+}
+
+.deleteBtn:hover {
+  background-color: rgba(9, 30, 66, 0.08);
+  color: var(--color-text);
+}

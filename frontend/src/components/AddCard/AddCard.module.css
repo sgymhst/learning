@@ -1,0 +1,65 @@
+.addBtn {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-subtle);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.addBtn:hover {
+  background-color: rgba(9, 30, 66, 0.08);
+  color: var(--color-text);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.input {
+  width: 100%;
+  padding: var(--space-sm);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  outline: none;
+  resize: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.submitBtn {
+  padding: var(--space-xs) var(--space-md);
+  background-color: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.submitBtn:hover {
+  background-color: #0041a3;
+}
+
+.cancelBtn {
+  padding: var(--space-xs) var(--space-sm);
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+}
+
+.cancelBtn:hover {
+  color: var(--color-text);
+}
