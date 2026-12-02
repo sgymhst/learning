@@ -11,6 +11,6 @@ import java.util.List;
 public interface CardRepository extends JpaRepository<Card, Long> {
     List<Card> findByListOrderByPositionAsc(BoardList list);
 
-    @Query("SELECT c FROM Card c WHERE LOWER(c.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(c.memo) LIKE LOWER(CONCAT('%', :keyword, '%')) ORDER BY c.list.id, c.position ASC")
+    @Query("SELECT c FROM Card c WHERE LOWER(c.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR (c.memo IS NOT NULL AND LOWER(c.memo) LIKE LOWER(CONCAT('%', :keyword, '%'))) ORDER BY c.list.id, c.position ASC")
     List<Card> searchByKeyword(@Param("keyword") String keyword);
 }
