@@ -13,10 +13,15 @@ export default function App() {
   const [selectedCard, setSelectedCard] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null) // { type: 'card'|'list', id }
 
-  useEffect(() => {
+  const loadLists = () => {
+    setError(null)
     fetchLists()
       .then(setLists)
       .catch(() => setError('データの取得に失敗しました'))
+  }
+
+  useEffect(() => {
+    loadLists()
   }, [])
 
   const handleAddCard = async (listId, { title, memo }) => {
@@ -82,7 +87,10 @@ export default function App() {
     <div className={styles.app}>
       <Header lists={lists} onOpenCard={setSelectedCard} />
       {error ? (
-        <p className={styles.error}>{error}</p>
+        <div className={styles.error}>
+          <p>{error}</p>
+          <button className={styles.retryButton} onClick={loadLists}>再試行</button>
+        </div>
       ) : (
         <Board
           lists={lists}
