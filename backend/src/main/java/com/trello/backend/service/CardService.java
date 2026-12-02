@@ -21,6 +21,7 @@ public class CardService {
         this.boardListRepository = boardListRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<Card> searchCards(String keyword) {
         return cardRepository.searchByKeyword(keyword);
     }
