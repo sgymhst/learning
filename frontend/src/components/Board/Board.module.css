@@ -1,0 +1,8 @@
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  overflow-x: auto;
+  flex: 1;
+}
