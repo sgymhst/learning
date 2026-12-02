@@ -80,7 +80,7 @@ export default function App() {
 
   return (
     <div className={styles.app}>
-      <Header />
+      <Header lists={lists} onOpenCard={setSelectedCard} />
       {error ? (
         <p className={styles.error}>{error}</p>
       ) : (

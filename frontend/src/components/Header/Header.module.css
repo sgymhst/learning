@@ -1,6 +1,7 @@
 .header {
   display: flex;
   align-items: center;
+  gap: var(--space-lg);
   padding: 0 var(--space-lg);
   height: 44px;
   background-color: rgba(0, 0, 0, 0.15);
@@ -12,4 +13,83 @@
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.searchWrapper {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+
+.searchInput {
+  width: 100%;
+  padding: var(--space-xs) var(--space-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.searchInput:focus {
+  background-color: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
+}
+
+.searchInput:focus::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  left: 0;
+  right: 0;
+  background-color: var(--color-card-bg);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px rgba(9, 30, 66, 0.25);
+  z-index: 200;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.resultItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.resultItem:hover {
+  background-color: #f4f5f7;
+}
+
+.cardTitle {
+  font-size: 14px;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.listName {
+  font-size: 12px;
+  color: var(--color-text-subtle);
+}
+
+.noResult {
+  padding: var(--space-md);
+  font-size: 14px;
+  color: var(--color-text-subtle);
+  text-align: center;
 }
