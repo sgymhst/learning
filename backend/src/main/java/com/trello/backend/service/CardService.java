@@ -21,6 +21,10 @@ public class CardService {
         this.boardListRepository = boardListRepository;
     }
 
+    public List<Card> searchCards(String keyword) {
+        return cardRepository.searchByKeyword(keyword);
+    }
+
     public List<Card> getCardsByListId(Long listId) {
         BoardList list = boardListRepository.findById(listId)
                 .orElseThrow(() -> new RuntimeException("List not found: " + listId));

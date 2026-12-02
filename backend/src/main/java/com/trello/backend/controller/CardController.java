@@ -20,6 +20,17 @@ public class CardController {
         this.cardService = cardService;
     }
 
+    @GetMapping("/cards/search")
+    public ResponseEntity<List<CardResponse>> searchCards(@RequestParam(required = false) String q) {
+        if (q == null || q.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        List<CardResponse> results = cardService.searchCards(q).stream()
+                .map(CardResponse::from)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(results);
+    }
+
     @GetMapping("/lists/{listId}/cards")
     public List<CardResponse> getCardsByListId(@PathVariable Long listId) {
         return cardService.getCardsByListId(listId).stream()
