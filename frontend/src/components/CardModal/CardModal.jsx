@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import styles from './CardModal.module.css'
+
+export default function CardModal({ card, onSave, onDelete, onClose }) {
+  const [title, setTitle] = useState(card.title)
+  const [memo, setMemo] = useState(card.memo ?? '')
+
+  const handleSave = async () => {
+    if (!title.trim()) return
+    await onSave(card.id, { title: title.trim(), memo })
+    onClose()
+  }
+
+  const handleDelete = () => {
+    onDelete(card.id)
+    onClose()
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') onClose()
+  }
+
+  return (
+    <div className={styles.overlay} onClick={onClose} onKeyDown={handleKeyDown}>
+      <div className={styles.modal} onClick={e => e.stopPropagation()}>
+        <button className={styles.closeBtn} onClick={onClose}>✕</button>
+
+        <div className={styles.field}>
+          <label className={styles.label}>タイトル</label>
+          <input
+            className={styles.titleInput}
+            type="text"
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            autoFocus
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label}>メモ</label>
+          <textarea
+            className={styles.memoInput}
+            value={memo}
+            onChange={e => setMemo(e.target.value)}
+            placeholder="メモを追加..."
+            rows={5}
+          />
+        </div>
+
+        <div className={styles.actions}>
+          <button className={styles.saveBtn} onClick={handleSave}>保存</button>
+          <button className={styles.deleteBtn} onClick={handleDelete}>削除</button>
+        </div>
+      </div>
+    </div>
+  )
+}

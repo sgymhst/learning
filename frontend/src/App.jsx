@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { fetchLists, createList, updateList, deleteList } from './api/listsApi'
-import { createCard, deleteCard } from './api/cardsApi'
+import { createCard, updateCard, deleteCard } from './api/cardsApi'
 import Header from './components/Header/Header'
 import Board from './components/Board/Board'
+import CardModal from './components/CardModal/CardModal'
 import ConfirmDialog from './components/ConfirmDialog/ConfirmDialog'
 import styles from './App.module.css'
 
 export default function App() {
   const [lists, setLists] = useState([])
   const [error, setError] = useState(null)
+  const [selectedCard, setSelectedCard] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null) // { type: 'card'|'list', id }
 
   useEffect(() => {
@@ -40,6 +42,14 @@ export default function App() {
 
   const handleDeleteList = (id) => {
     setDeleteTarget({ type: 'list', id })
+  }
+
+  const handleUpdateCard = async (id, { title, memo }) => {
+    const updated = await updateCard(id, { title, memo })
+    setLists(prev => prev.map(list => ({
+      ...list,
+      cards: list.cards.map(c => c.id === id ? { ...c, ...updated } : c),
+    })))
   }
 
   const handleDeleteCard = (id) => {
@@ -74,6 +84,15 @@ export default function App() {
           onUpdateList={handleUpdateList}
           onDeleteList={handleDeleteList}
           onDeleteCard={handleDeleteCard}
+          onOpenCard={setSelectedCard}
+        />
+      )}
+      {selectedCard && (
+        <CardModal
+          card={selectedCard}
+          onSave={handleUpdateCard}
+          onDelete={(id) => { setDeleteTarget({ type: 'card', id }) }}
+          onClose={() => setSelectedCard(null)}
         />
       )}
       {deleteTarget && (
