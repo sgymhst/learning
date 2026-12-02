@@ -1,0 +1,11 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.error {
+  color: #fff;
+  padding: var(--space-lg);
+  font-size: 14px;
+}

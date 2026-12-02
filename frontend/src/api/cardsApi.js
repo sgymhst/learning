@@ -1,0 +1,33 @@
+const BASE = '/api'
+
+const json = (res) => {
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
+export const createCard = (listId, { title, memo }) =>
+  fetch(`${BASE}/lists/${listId}/cards`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, memo }),
+  }).then(json)
+
+export const updateCard = (id, { title, memo }) =>
+  fetch(`${BASE}/cards/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, memo }),
+  }).then(json)
+
+export const deleteCard = (id) =>
+  fetch(`${BASE}/cards/${id}`, { method: 'DELETE' })
+
+export const moveCard = (id, { targetListId, targetPosition }) =>
+  fetch(`${BASE}/cards/${id}/move`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ targetListId, targetPosition }),
+  }).then(json)
+
+export const searchCards = (q) =>
+  fetch(`${BASE}/cards/search?q=${encodeURIComponent(q)}`).then(json)

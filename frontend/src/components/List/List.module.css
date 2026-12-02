@@ -1,0 +1,27 @@
+.container {
+  background-color: var(--color-list-bg);
+  border-radius: var(--radius-md);
+  width: 272px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 44px - var(--space-lg) * 2);
+}
+
+.header {
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 0 var(--space-sm) var(--space-sm);
+  overflow-y: auto;
+}
