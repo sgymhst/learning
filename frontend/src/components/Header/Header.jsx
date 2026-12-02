@@ -18,9 +18,14 @@ export default function Header({ lists, onOpenCard }) {
     }
     clearTimeout(timerRef.current)
     timerRef.current = setTimeout(async () => {
-      const data = await searchCards(query.trim())
-      setResults(data)
-      setIsOpen(true)
+      try {
+        const data = await searchCards(query.trim())
+        setResults(data)
+        setIsOpen(true)
+      } catch {
+        setResults([])
+        setIsOpen(false)
+      }
     }, 300)
     return () => clearTimeout(timerRef.current)
   }, [query])
