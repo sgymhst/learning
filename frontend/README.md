@@ -1,16 +1,34 @@
-# React + Vite
+# フロントエンド
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite で構築したスケジュール管理アプリのフロントエンド。
 
-Currently, two official plugins are available:
+## 技術スタック
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| ライブラリ | バージョン | 用途 |
+|---|---|---|
+| React | 19.3.1 | UI コンポーネント |
+| Vite | 8.4.0 | ビルドツール・開発サーバー |
+| react-sortablejs | 6.1.4 | ドラッグ&ドロップ |
+| SortableJS | 1.15.7 | react-sortablejs の依存 |
+| oxlint | 1.94.0 | Linter |
 
-## React Compiler
+## 開発コマンド
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+# 依存インストール
+npm install
 
-## Expanding the Oxlint configuration
+# 開発サーバー起動（http://localhost:5173）
+npm run dev
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+# ビルド
+npm run build
+
+# Lint
+npm run lint
+```
+
+## プロキシ設定
+
+`vite.config.js` にてバックエンド（`http://localhost:8080`）へのプロキシを設定済み。  
+`/api` プレフィックスのリクエストは自動でバックエンドへ転送される。
