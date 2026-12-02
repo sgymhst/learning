@@ -4,10 +4,18 @@
   box-shadow: var(--shadow-card);
   padding: var(--space-sm) var(--space-md);
   cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xs);
 }
 
 .card:hover {
   background-color: #f4f5f7;
+}
+
+.card:hover .deleteBtn {
+  opacity: 1;
 }
 
 .title {
@@ -15,4 +23,23 @@
   color: var(--color-text);
   line-height: 1.4;
   word-break: break-word;
+  flex: 1;
+}
+
+.deleteBtn {
+  background: none;
+  border: none;
+  color: var(--color-text-subtle);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.deleteBtn:hover {
+  background-color: rgba(9, 30, 66, 0.08);
+  color: var(--color-text);
 }

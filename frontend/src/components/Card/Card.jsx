@@ -1,9 +1,16 @@
 import styles from './Card.module.css'
 
-export default function Card({ card }) {
+export default function Card({ card, onDelete }) {
   return (
     <div className={styles.card}>
       <span className={styles.title}>{card.title}</span>
+      <button
+        className={styles.deleteBtn}
+        onClick={e => { e.stopPropagation(); onDelete(card.id) }}
+        title="カードを削除"
+      >
+        ✕
+      </button>
     </div>
   )
 }

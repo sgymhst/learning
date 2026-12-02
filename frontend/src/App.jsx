@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { fetchLists } from './api/listsApi'
+import { fetchLists, createList, updateList, deleteList } from './api/listsApi'
+import { createCard, deleteCard } from './api/cardsApi'
 import Header from './components/Header/Header'
 import Board from './components/Board/Board'
+import ConfirmDialog from './components/ConfirmDialog/ConfirmDialog'
 import styles from './App.module.css'
 
 export default function App() {
   const [lists, setLists] = useState([])
   const [error, setError] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null) // { type: 'card'|'list', id }
 
   useEffect(() => {
     fetchLists()
@@ -14,13 +17,71 @@ export default function App() {
       .catch(() => setError('データの取得に失敗しました'))
   }, [])
 
+  const handleAddCard = async (listId, { title, memo }) => {
+    const newCard = await createCard(listId, { title, memo })
+    setLists(prev => prev.map(list =>
+      list.id === listId
+        ? { ...list, cards: [...list.cards, newCard] }
+        : list
+    ))
+  }
+
+  const handleAddList = async (title) => {
+    const newList = await createList(title)
+    setLists(prev => [...prev, { ...newList, cards: [] }])
+  }
+
+  const handleUpdateList = async (id, title) => {
+    const updated = await updateList(id, title)
+    setLists(prev => prev.map(list =>
+      list.id === id ? { ...list, title: updated.title } : list
+    ))
+  }
+
+  const handleDeleteList = (id) => {
+    setDeleteTarget({ type: 'list', id })
+  }
+
+  const handleDeleteCard = (id) => {
+    setDeleteTarget({ type: 'card', id })
+  }
+
+  const handleConfirmDelete = async () => {
+    const { type, id } = deleteTarget
+    if (type === 'card') {
+      await deleteCard(id)
+      setLists(prev => prev.map(list => ({
+        ...list,
+        cards: list.cards.filter(c => c.id !== id),
+      })))
+    } else {
+      await deleteList(id)
+      setLists(prev => prev.filter(list => list.id !== id))
+    }
+    setDeleteTarget(null)
+  }
+
   return (
     <div className={styles.app}>
       <Header />
       {error ? (
         <p className={styles.error}>{error}</p>
       ) : (
-        <Board lists={lists} />
+        <Board
+          lists={lists}
+          onAddCard={handleAddCard}
+          onAddList={handleAddList}
+          onUpdateList={handleUpdateList}
+          onDeleteList={handleDeleteList}
+          onDeleteCard={handleDeleteCard}
+        />
+      )}
+      {deleteTarget && (
+        <ConfirmDialog
+          message={deleteTarget.type === 'card' ? 'このカードを削除しますか？' : 'このリストを削除しますか？リスト内のカードもすべて削除されます。'}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
       )}
     </div>
   )
