@@ -4,10 +4,11 @@ import styles from './CardModal.module.css'
 export default function CardModal({ card, onSave, onDelete, onClose }) {
   const [title, setTitle] = useState(card.title)
   const [memo, setMemo] = useState(card.memo ?? '')
+  const [dueDate, setDueDate] = useState(card.dueDate ?? '')
 
   const handleSave = async () => {
     if (!title.trim()) return
-    await onSave(card.id, { title: title.trim(), memo })
+    await onSave(card.id, { title: title.trim(), memo, dueDate: dueDate || null })
     onClose()
   }
 
@@ -33,6 +34,16 @@ export default function CardModal({ card, onSave, onDelete, onClose }) {
             value={title}
             onChange={e => setTitle(e.target.value)}
             autoFocus
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label}>期限日</label>
+          <input
+            className={styles.dateInput}
+            type="date"
+            value={dueDate}
+            onChange={e => setDueDate(e.target.value)}
           />
         </div>
 

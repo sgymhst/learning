@@ -32,23 +32,25 @@ public class CardService {
         return cardRepository.findByListOrderByPositionAsc(list);
     }
 
-    public Card createCard(Long listId, String title, String memo) {
+    public Card createCard(Long listId, String title, String memo, java.time.LocalDate dueDate) {
         BoardList list = boardListRepository.findById(listId)
                 .orElseThrow(() -> new RuntimeException("List not found: " + listId));
         int position = cardRepository.findByListOrderByPositionAsc(list).size();
         Card card = new Card();
         card.setTitle(title);
         card.setMemo(memo);
+        card.setDueDate(dueDate);
         card.setPosition(position);
         card.setList(list);
         return cardRepository.save(card);
     }
 
-    public Card updateCard(Long id, String title, String memo) {
+    public Card updateCard(Long id, String title, String memo, java.time.LocalDate dueDate) {
         Card card = cardRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Card not found: " + id));
         card.setTitle(title);
         card.setMemo(memo);
+        card.setDueDate(dueDate);
         return cardRepository.save(card);
     }
 

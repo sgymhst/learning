@@ -5,18 +5,18 @@ const json = (res) => {
   return res.json()
 }
 
-export const createCard = (listId, { title, memo }) =>
+export const createCard = (listId, { title, memo, dueDate }) =>
   fetch(`${BASE}/lists/${listId}/cards`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, memo }),
+    body: JSON.stringify({ title, memo, dueDate: dueDate || null }),
   }).then(json)
 
-export const updateCard = (id, { title, memo }) =>
+export const updateCard = (id, { title, memo, dueDate }) =>
   fetch(`${BASE}/cards/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, memo }),
+    body: JSON.stringify({ title, memo, dueDate: dueDate || null }),
   }).then(json)
 
 export const deleteCard = (id) =>

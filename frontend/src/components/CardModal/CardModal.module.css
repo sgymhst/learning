@@ -66,6 +66,19 @@
   border-color: var(--color-primary);
 }
 
+.dateInput {
+  padding: var(--space-sm);
+  border: 2px solid #dfe1e6;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  outline: none;
+  color: var(--color-text);
+}
+
+.dateInput:focus {
+  border-color: var(--color-primary);
+}
+
 .memoInput {
   padding: var(--space-sm);
   border: 2px solid #dfe1e6;
