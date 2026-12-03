@@ -40,12 +40,12 @@ public class CardController {
 
     @PostMapping("/lists/{listId}/cards")
     public CardResponse createCard(@PathVariable Long listId, @RequestBody CardRequest request) {
-        return CardResponse.from(cardService.createCard(listId, request.title(), request.memo()));
+        return CardResponse.from(cardService.createCard(listId, request.title(), request.memo(), request.dueDate()));
     }
 
     @PutMapping("/cards/{id}")
     public CardResponse updateCard(@PathVariable Long id, @RequestBody CardRequest request) {
-        return CardResponse.from(cardService.updateCard(id, request.title(), request.memo()));
+        return CardResponse.from(cardService.updateCard(id, request.title(), request.memo(), request.dueDate()));
     }
 
     @DeleteMapping("/cards/{id}")

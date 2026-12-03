@@ -1,6 +1,7 @@
 package com.trello.backend.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -23,6 +24,9 @@ public class Card {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "list_id", nullable = false)
     private BoardList list;
+
+    @Column
+    private LocalDate dueDate;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
@@ -55,6 +59,9 @@ public class Card {
 
     public BoardList getList() { return list; }
     public void setList(BoardList list) { this.list = list; }
+
+    public LocalDate getDueDate() { return dueDate; }
+    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

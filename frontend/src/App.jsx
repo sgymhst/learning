@@ -56,8 +56,8 @@ export default function App() {
     setLists(updated)
   }
 
-  const handleUpdateCard = async (id, { title, memo }) => {
-    const updated = await updateCard(id, { title, memo })
+  const handleUpdateCard = async (id, { title, memo, dueDate }) => {
+    const updated = await updateCard(id, { title, memo, dueDate })
     setLists(prev => prev.map(list => ({
       ...list,
       cards: list.cards.map(c => c.id === id ? { ...c, ...updated } : c),
