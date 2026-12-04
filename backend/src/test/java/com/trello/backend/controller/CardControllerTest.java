@@ -6,6 +6,7 @@ import com.trello.backend.service.CardService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -13,6 +14,7 @@ import java.util.List;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(CardController.class)
@@ -35,6 +37,31 @@ class CardControllerTest {
         card.setPosition(0);
         card.setList(list);
         return card;
+    }
+
+    @Test
+    void completeCard_完了にするとcompletedがtrueで返る() throws Exception {
+        Card card = buildCard(1L, "テストカード", "メモ内容");
+        card.setCompleted(true);
+        when(cardService.setCompleted(1L, true)).thenReturn(card);
+
+        mockMvc.perform(patch("/api/cards/1/complete")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"completed\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completed").value(true));
+    }
+
+    @Test
+    void completeCard_未完了に戻すとcompletedがfalseで返る() throws Exception {
+        Card card = buildCard(1L, "テストカード", "メモ内容");
+        when(cardService.setCompleted(1L, false)).thenReturn(card);
+
+        mockMvc.perform(patch("/api/cards/1/complete")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"completed\":false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.completed").value(false));
     }
 
     @Test

@@ -12,7 +12,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -39,6 +43,40 @@ class CardServiceTest {
         card.setPosition(0);
         card.setList(list);
         return card;
+    }
+
+    @Test
+    void setCompleted_trueでカードが完了になりsaveされる() {
+        Card card = buildCard(1L, "テストカード", "テストメモ");
+        when(cardRepository.findById(1L)).thenReturn(Optional.of(card));
+        when(cardRepository.save(any(Card.class))).thenAnswer(i -> i.getArgument(0));
+
+        Card result = cardService.setCompleted(1L, true);
+
+        assertThat(result.isCompleted()).isTrue();
+        verify(cardRepository).save(card);
+    }
+
+    @Test
+    void setCompleted_falseでカードが未完了に戻る() {
+        Card card = buildCard(1L, "テストカード", "テストメモ");
+        card.setCompleted(true);
+        when(cardRepository.findById(1L)).thenReturn(Optional.of(card));
+        when(cardRepository.save(any(Card.class))).thenAnswer(i -> i.getArgument(0));
+
+        Card result = cardService.setCompleted(1L, false);
+
+        assertThat(result.isCompleted()).isFalse();
+        verify(cardRepository).save(card);
+    }
+
+    @Test
+    void setCompleted_カードが存在しない場合は例外を投げる() {
+        when(cardRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cardService.setCompleted(99L, true))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Card not found: 99");
     }
 
     @Test
