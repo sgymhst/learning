@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchLists, createList, updateList, deleteList } from './api/listsApi'
-import { createCard, updateCard, deleteCard, moveCard } from './api/cardsApi'
+import { createCard, updateCard, deleteCard, moveCard, setCardCompleted } from './api/cardsApi'
 import Header from './components/Header/Header'
 import Board from './components/Board/Board'
 import CardModal from './components/CardModal/CardModal'
@@ -64,6 +64,14 @@ export default function App() {
     })))
   }
 
+  const handleToggleComplete = async (id, completed) => {
+    const updated = await setCardCompleted(id, completed)
+    setLists(prev => prev.map(list => ({
+      ...list,
+      cards: list.cards.map(c => c.id === id ? { ...c, ...updated } : c),
+    })))
+  }
+
   const handleDeleteCard = (id) => {
     setDeleteTarget({ type: 'card', id })
   }
@@ -101,6 +109,7 @@ export default function App() {
           onDeleteCard={handleDeleteCard}
           onOpenCard={setSelectedCard}
           onCardMove={handleCardMove}
+          onToggleComplete={handleToggleComplete}
         />
       )}
       {selectedCard && (

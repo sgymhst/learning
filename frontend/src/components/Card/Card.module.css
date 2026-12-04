@@ -18,6 +18,21 @@
   opacity: 1;
 }
 
+.completed {
+  opacity: 0.6;
+}
+
+.completed .title {
+  text-decoration: line-through;
+  color: var(--color-text-subtle);
+}
+
+.checkbox {
+  flex-shrink: 0;
+  margin-top: 3px;
+  cursor: pointer;
+}
+
 .body {
   display: flex;
   flex-direction: column;
