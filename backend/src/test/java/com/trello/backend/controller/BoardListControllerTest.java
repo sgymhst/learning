@@ -1,6 +1,7 @@
 package com.trello.backend.controller;
 
 import com.trello.backend.entity.BoardList;
+import com.trello.backend.entity.Card;
 import com.trello.backend.service.BoardListService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,10 +10,15 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -143,5 +149,48 @@ class BoardListControllerTest {
                         .content("{\"title\":\"変更後\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("変更後"));
+    }
+
+    // ----- Issue #49: GET /api/lists と DELETE /api/lists/{id} -----
+
+    @Test
+    void getAllLists_リストとカードを入れ子にして返す() throws Exception {
+        BoardList todo = buildList(1L, "ToDo");
+        Card card = new Card();
+        card.setId(10L);
+        card.setTitle("カードA");
+        card.setPosition(0);
+        card.setList(todo);
+        todo.setCards(new java.util.ArrayList<>(List.of(card)));
+        BoardList doing = buildList(2L, "Doing");
+        when(boardListService.getAllLists()).thenReturn(List.of(todo, doing));
+
+        mockMvc.perform(get("/api/lists"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].title").value("ToDo"))
+                .andExpect(jsonPath("$[0].cards.length()").value(1))
+                .andExpect(jsonPath("$[0].cards[0].title").value("カードA"))
+                .andExpect(jsonPath("$[0].cards[0].listId").value(1))
+                .andExpect(jsonPath("$[1].title").value("Doing"))
+                .andExpect(jsonPath("$[1].cards").isEmpty());
+    }
+
+    @Test
+    void getAllLists_リストが無ければ空配列を返す() throws Exception {
+        when(boardListService.getAllLists()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/lists"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void deleteList_指定したIDでサービスを呼び204を返す() throws Exception {
+        mockMvc.perform(delete("/api/lists/7"))
+                .andExpect(status().isNoContent());
+
+        verify(boardListService).deleteList(7L);
     }
 }

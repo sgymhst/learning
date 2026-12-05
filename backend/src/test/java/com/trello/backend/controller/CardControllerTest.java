@@ -15,8 +15,10 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -241,5 +243,55 @@ class CardControllerTest {
                         .content("{\"targetListId\":2,\"targetPosition\":0}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1));
+    }
+
+    // ----- Issue #49: GET /api/lists/{listId}/cards と DELETE /api/cards/{id} -----
+
+    @Test
+    void getCardsByListId_リストのカードを返す() throws Exception {
+        Card card1 = buildCard(1L, "A", "メモA");
+        Card card2 = buildCard(2L, "B", null);
+        when(cardService.getCardsByListId(1L)).thenReturn(List.of(card1, card2));
+
+        mockMvc.perform(get("/api/lists/1/cards"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].title").value("A"))
+                .andExpect(jsonPath("$[0].memo").value("メモA"))
+                .andExpect(jsonPath("$[0].listId").value(1))
+                .andExpect(jsonPath("$[1].title").value("B"));
+    }
+
+    @Test
+    void getCardsByListId_カードが無ければ空配列を返す() throws Exception {
+        when(cardService.getCardsByListId(1L)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/lists/1/cards"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void deleteCard_指定したIDでサービスを呼び204を返す() throws Exception {
+        mockMvc.perform(delete("/api/cards/5"))
+                .andExpect(status().isNoContent());
+
+        verify(cardService).deleteCard(5L);
+    }
+
+    @Test
+    void createCard_期限日を含めてサービスに渡す() throws Exception {
+        Card card = buildCard(1L, "買い物", null);
+        card.setDueDate(java.time.LocalDate.of(2026, 12, 31));
+        when(cardService.createCard(anyLong(), anyString(), any(), any())).thenReturn(card);
+
+        mockMvc.perform(post("/api/lists/1/cards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"買い物\",\"dueDate\":\"2026-12-31\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.dueDate").value("2026-12-31"));
+
+        // #45: 期限日がコントローラで落とされず、サービスまで渡ること
+        verify(cardService).createCard(1L, "買い物", null, java.time.LocalDate.of(2026, 12, 31));
     }
 }

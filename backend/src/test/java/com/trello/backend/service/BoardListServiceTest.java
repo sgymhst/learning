@@ -5,6 +5,7 @@ import com.trello.backend.exception.ResourceNotFoundException;
 import com.trello.backend.repository.BoardListRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -76,5 +77,57 @@ class BoardListServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("List not found: 999");
         verify(boardListRepository, never()).save(any(BoardList.class));
+    }
+
+    // ----- Issue #49: getAllLists / createList / updateList の正常系 -----
+
+    @Test
+    void getAllLists_position順に並んだリストをそのまま返す() {
+        List<BoardList> lists = List.of(listAt(1L, "A", 0), listAt(2L, "B", 1));
+        when(boardListRepository.findAllByOrderByPositionAsc()).thenReturn(lists);
+
+        assertThat(boardListService.getAllLists()).isSameAs(lists);
+    }
+
+    @Test
+    void getAllLists_リストが無ければ空リストを返す() {
+        when(boardListRepository.findAllByOrderByPositionAsc()).thenReturn(List.of());
+
+        assertThat(boardListService.getAllLists()).isEmpty();
+    }
+
+    @Test
+    void createList_既存の件数を末尾のpositionとして採番して保存する() {
+        when(boardListRepository.count()).thenReturn(3L);
+        when(boardListRepository.save(any(BoardList.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        BoardList created = boardListService.createList("新しいリスト");
+
+        ArgumentCaptor<BoardList> saved = ArgumentCaptor.forClass(BoardList.class);
+        verify(boardListRepository).save(saved.capture());
+        assertThat(created).isSameAs(saved.getValue());
+        assertThat(created.getTitle()).isEqualTo("新しいリスト");
+        assertThat(created.getPosition()).isEqualTo(3);
+    }
+
+    @Test
+    void createList_最初のリストはposition0になる() {
+        when(boardListRepository.count()).thenReturn(0L);
+        when(boardListRepository.save(any(BoardList.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(boardListService.createList("最初").getPosition()).isEqualTo(0);
+    }
+
+    @Test
+    void updateList_titleだけを更新しpositionは変えず保存する() {
+        BoardList list = listAt(1L, "旧", 2);
+        when(boardListRepository.findById(1L)).thenReturn(Optional.of(list));
+        when(boardListRepository.save(list)).thenReturn(list);
+
+        BoardList updated = boardListService.updateList(1L, "新");
+
+        assertThat(updated.getTitle()).isEqualTo("新");
+        assertThat(updated.getPosition()).isEqualTo(2);
+        verify(boardListRepository).save(list);
     }
 }
