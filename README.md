@@ -73,6 +73,57 @@ Vite のプロキシ設定によりバックエンドへのリクエストは自
 
 ---
 
+## データのバックアップと復元
+
+**本アプリの削除は物理削除で、取り消せない。** カードを削除すると `cards` の行が消え、リストを削除すると所属カードも CASCADE ですべて消える。アプリにもDBにも復元機能は無い。
+
+試行錯誤でデータを失いたくない場合は、作業前にバックアップを取っておく。
+
+### バックアップ
+
+```bash
+docker exec trello_db pg_dump -U trello_user trello_db > backup.sql
+```
+
+日付を付けておくと管理しやすい。
+
+```bash
+docker exec trello_db pg_dump -U trello_user trello_db > backup-$(date +%Y%m%d).sql
+```
+
+### 復元
+
+既存のテーブルを作り直してから流し込む。**現在のデータは失われる**ので注意。
+
+```bash
+docker exec trello_db psql -U trello_user -d trello_db -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+docker exec -i trello_db psql -U trello_user -d trello_db < backup.sql
+```
+
+いきなり上書きするのが不安なら、別DBに復元して中身を確認できる。
+
+```bash
+docker exec trello_db psql -U trello_user -d postgres -c "CREATE DATABASE restore_check OWNER trello_user;"
+docker exec -i trello_db psql -U trello_user -d restore_check < backup.sql
+docker exec trello_db psql -U trello_user -d restore_check -c "select count(*) from cards;"
+```
+
+確認が済んだら削除する。
+
+```bash
+docker exec trello_db psql -U trello_user -d postgres -c "DROP DATABASE restore_check;"
+```
+
+### 注意: ボリュームは復元手段ではない
+
+`docker-compose.yml` の名前付きボリューム `postgres_data` は、**コンテナを削除してもデータが残る**ための仕組み。`docker compose down` しても中身は保持される。
+
+ただしこれは**削除された行を取り戻すものではない**。混同しやすいので注意。行を戻せるのは上記のバックアップだけ。
+
+なお `docker compose down -v` は `-v` でボリュームごと破棄するため、全データが消える。
+
+---
+
 ## ドキュメント
 
 詳細は [`docs/`](docs/) ディレクトリを参照。
