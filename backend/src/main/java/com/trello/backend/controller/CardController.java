@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,8 +42,10 @@ public class CardController {
     }
 
     @PostMapping("/lists/{listId}/cards")
-    public CardResponse createCard(@PathVariable Long listId, @Valid @RequestBody CardRequest request) {
-        return CardResponse.from(cardService.createCard(listId, request.title(), request.memo(), request.dueDate()));
+    public ResponseEntity<CardResponse> createCard(@PathVariable Long listId, @Valid @RequestBody CardRequest request) {
+        CardResponse created = CardResponse.from(
+                cardService.createCard(listId, request.title(), request.memo(), request.dueDate()));
+        return ResponseEntity.created(URI.create("/api/cards/" + created.id)).body(created);
     }
 
     @PutMapping("/cards/{id}")

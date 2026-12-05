@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,8 +29,9 @@ public class BoardListController {
     }
 
     @PostMapping
-    public BoardListResponse createList(@Valid @RequestBody BoardListRequest request) {
-        return BoardListResponse.from(boardListService.createList(request.title()));
+    public ResponseEntity<BoardListResponse> createList(@Valid @RequestBody BoardListRequest request) {
+        BoardListResponse created = BoardListResponse.from(boardListService.createList(request.title()));
+        return ResponseEntity.created(URI.create("/api/lists/" + created.id)).body(created);
     }
 
     @PutMapping("/{id}")

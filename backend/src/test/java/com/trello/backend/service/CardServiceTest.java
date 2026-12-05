@@ -2,6 +2,8 @@ package com.trello.backend.service;
 
 import com.trello.backend.entity.BoardList;
 import com.trello.backend.entity.Card;
+import com.trello.backend.exception.InvalidRequestException;
+import com.trello.backend.exception.ResourceNotFoundException;
 import com.trello.backend.repository.BoardListRepository;
 import com.trello.backend.repository.CardRepository;
 import org.junit.jupiter.api.Test;
@@ -207,7 +209,7 @@ class CardServiceTest {
 
         // 移動先は2件なので 0..2 が有効。9999 は範囲外。
         assertThatThrownBy(() -> cardService.moveCard(1L, 2L, 9999))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(InvalidRequestException.class)
                 .hasMessageContaining("移動先の位置が範囲外です")
                 .hasMessageContaining("targetPosition=9999")
                 .hasMessageContaining("移動先リストのカード件数=2");
@@ -262,9 +264,69 @@ class CardServiceTest {
 
         // 同一リスト内では自身を抜いた2件が基準になるため、有効な位置は 0..2
         assertThatThrownBy(() -> cardService.moveCard(1L, 1L, 3))
-                .isInstanceOf(IllegalArgumentException.class)
+                .isInstanceOf(InvalidRequestException.class)
                 .hasMessageContaining("移動先リストのカード件数=2");
 
         verify(cardRepository, never()).save(any(Card.class));
+    }
+
+    // ----- 以下、存在しないリソースが ResourceNotFoundException になることのテスト（Issue #47） -----
+    // RuntimeException のままだと GlobalExceptionHandler が 404 ではなく 500 として扱ってしまうため、型まで固定する。
+
+    @Test
+    void createCard_リストが存在しない場合はResourceNotFoundException() {
+        when(boardListRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cardService.createCard(999L, "x", null, null))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("List not found: 999");
+    }
+
+    @Test
+    void getCardsByListId_リストが存在しない場合はResourceNotFoundException() {
+        when(boardListRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cardService.getCardsByListId(999L))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void updateCard_カードが存在しない場合はResourceNotFoundException() {
+        when(cardRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cardService.updateCard(999L, "x", null, null))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Card not found: 999");
+        verify(cardRepository, never()).save(any(Card.class));
+    }
+
+    @Test
+    void setCompleted_カードが存在しない場合もResourceNotFoundException() {
+        when(cardRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cardService.setCompleted(999L, true))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void moveCard_カードが存在しない場合はResourceNotFoundException() {
+        when(cardRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cardService.moveCard(999L, 1L, 0))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Card not found: 999");
+    }
+
+    @Test
+    void moveCard_移動先リストが存在しない場合はResourceNotFoundException() {
+        BoardList list = new BoardList();
+        list.setId(1L);
+        when(cardRepository.findById(1L)).thenReturn(Optional.of(cardAt(1L, "A", 0, list)));
+        when(boardListRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cardService.moveCard(1L, 999L, 0))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("List not found: 999");
+        verify(cardRepository, never()).saveAll(any());
     }
 }

@@ -1,6 +1,7 @@
 package com.trello.backend.service;
 
 import com.trello.backend.entity.BoardList;
+import com.trello.backend.exception.ResourceNotFoundException;
 import com.trello.backend.repository.BoardListRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ public class BoardListService {
         this.boardListRepository = boardListRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<BoardList> getAllLists() {
         return boardListRepository.findAllByOrderByPositionAsc();
     }
@@ -31,7 +33,7 @@ public class BoardListService {
 
     public BoardList updateList(Long id, String title) {
         BoardList list = boardListRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("List not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("List not found: " + id));
         list.setTitle(title);
         return boardListRepository.save(list);
     }
