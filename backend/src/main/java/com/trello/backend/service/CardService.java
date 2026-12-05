@@ -65,9 +65,8 @@ public class CardService {
     }
 
     public void deleteCard(Long id) {
-        // 存在しないIDは何もしない（既存の 204 応答を変えないため）
-        Card card = cardRepository.findById(id).orElse(null);
-        if (card == null) return;
+        Card card = cardRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Card not found: " + id));
 
         List<Card> siblings = cardRepository.findByListOrderByPositionAsc(card.getList());
         cardRepository.delete(card);

@@ -21,7 +21,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -225,5 +228,42 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/cards/42"))
                 .andExpect(jsonPath("$.id").value(42));
+    }
+
+    // ----- DELETE: 存在しない ID は 404（Issue #61）。存在する ID は 204 -----
+    // 以前は冪等性のため 204 を返していたが、フロントのエラー通知（#52）が入ったため 404 にした。
+
+    @Test
+    void 存在しないカードの削除は404を返す() throws Exception {
+        doThrow(new ResourceNotFoundException("Card not found: 999")).when(cardService).deleteCard(999L);
+
+        mockMvc.perform(delete("/api/cards/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Card not found: 999"));
+    }
+
+    @Test
+    void 存在しないリストの削除は404を返す() throws Exception {
+        doThrow(new ResourceNotFoundException("List not found: 999")).when(boardListService).deleteList(999L);
+
+        mockMvc.perform(delete("/api/lists/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("List not found: 999"));
+    }
+
+    @Test
+    void 存在するカードの削除は204を返す() throws Exception {
+        doNothing().when(cardService).deleteCard(1L);
+
+        mockMvc.perform(delete("/api/cards/1"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void 存在するリストの削除は204を返す() throws Exception {
+        doNothing().when(boardListService).deleteList(1L);
+
+        mockMvc.perform(delete("/api/lists/1"))
+                .andExpect(status().isNoContent());
     }
 }

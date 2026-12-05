@@ -39,9 +39,8 @@ public class BoardListService {
     }
 
     public void deleteList(Long id) {
-        // 存在しないIDは何もしない（既存の 204 応答を変えないため）
-        BoardList list = boardListRepository.findById(id).orElse(null);
-        if (list == null) return;
+        BoardList list = boardListRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("List not found: " + id));
 
         List<BoardList> siblings = boardListRepository.findAllByOrderByPositionAsc();
         boardListRepository.delete(list);
