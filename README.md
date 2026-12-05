@@ -96,7 +96,7 @@ Vite のプロキシ設定によりバックエンドへのリクエストは自
 cd backend
 ./mvnw test
 
-# フロントエンド（DB・バックエンドの起動は不要）
+# フロントエンド（DB・バックエンドの起動は不要。lint は警告 1 件でも失敗する）
 cd frontend
 npm test
 npm run lint
