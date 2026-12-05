@@ -14,8 +14,9 @@ export default function AddCard({ listId, onAdd }) {
 
   const handleSubmit = async () => {
     if (!title.trim()) return
-    await onAdd(listId, { title: title.trim(), memo: '', dueDate: dueDate || null })
-    reset()
+    const ok = await onAdd(listId, { title: title.trim(), memo: '', dueDate: dueDate || null })
+    // 失敗したときは入力内容を残し、そのまま再試行できるようにする
+    if (ok) reset()
   }
 
   const handleKeyDown = (e) => {

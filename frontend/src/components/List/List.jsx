@@ -2,6 +2,7 @@ import { ReactSortable } from 'react-sortablejs'
 import Card from '../Card/Card'
 import ListTitle from './ListTitle'
 import AddCard from '../AddCard/AddCard'
+import { toId } from '../../utils/toId'
 import styles from './List.module.css'
 
 export default function List({ list, onAddCard, onUpdateList, onDeleteList, onDeleteCard, onOpenCard, onCardMove, onToggleComplete }) {
@@ -23,8 +24,9 @@ export default function List({ list, onAddCard, onUpdateList, onDeleteList, onDe
         animation={150}
         ghostClass={styles.ghost}
         onEnd={(evt) => {
-          const cardId = Number(evt.item.dataset.cardId)
-          const toListId = Number(evt.to.closest('[data-list-id]').dataset.listId)
+          // 特定できない場合は NaN ではなく null を渡す。呼び出し側は API を呼ばずに表示を戻す
+          const cardId = toId(evt.item?.dataset?.cardId)
+          const toListId = toId(evt.to?.closest('[data-list-id]')?.dataset?.listId)
           const toPosition = evt.newIndex
           onCardMove(cardId, toListId, toPosition)
         }}

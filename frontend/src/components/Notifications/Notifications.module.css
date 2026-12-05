@@ -1,0 +1,38 @@
+.container {
+  position: fixed;
+  bottom: var(--space-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  /* CardModal / ConfirmDialog（z-index: 100）、検索ドロップダウン（200）より前面に出す */
+  z-index: 300;
+  max-width: min(480px, calc(100vw - 2 * var(--space-lg)));
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  background-color: var(--color-danger);
+  color: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(9, 30, 66, 0.4);
+  font-size: 14px;
+}
+
+.message {
+  flex: 1;
+}
+
+.close {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+}

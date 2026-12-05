@@ -12,7 +12,9 @@ export default function ListTitle({ listId, title, onUpdate, onDelete }) {
       return
     }
     if (draft.trim() !== title) {
-      await onUpdate(listId, draft.trim())
+      const ok = await onUpdate(listId, draft.trim())
+      // 失敗したときはサーバ上の名前のまま。編集中の文字列を捨てて表示と食い違わないようにする
+      if (!ok) setDraft(title)
     }
     setIsEditing(false)
   }

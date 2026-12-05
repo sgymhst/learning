@@ -7,7 +7,9 @@ export default function AddList({ onAdd }) {
 
   const handleSubmit = async () => {
     if (!title.trim()) return
-    await onAdd(title.trim())
+    const ok = await onAdd(title.trim())
+    // 失敗したときは入力内容を残し、そのまま再試行できるようにする
+    if (!ok) return
     setTitle('')
     setIsOpen(false)
   }
