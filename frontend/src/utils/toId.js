@@ -5,3 +5,7 @@ export const toId = (value) => {
   const n = Number(value)
   return Number.isInteger(n) ? n : null
 }
+
+export const unusedForCiCheck = () => {
+  const neverUsed = 1
+}
