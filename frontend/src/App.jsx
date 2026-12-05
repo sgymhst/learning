@@ -24,8 +24,8 @@ export default function App() {
     loadLists()
   }, [])
 
-  const handleAddCard = async (listId, { title, memo }) => {
-    const newCard = await createCard(listId, { title, memo })
+  const handleAddCard = async (listId, { title, memo, dueDate }) => {
+    const newCard = await createCard(listId, { title, memo, dueDate })
     setLists(prev => prev.map(list =>
       list.id === listId
         ? { ...list, cards: [...list.cards, newCard] }
