@@ -5,6 +5,11 @@ const json = (res) => {
   return res.json()
 }
 
+// 204 No Content はボディが無いため json() は使えない。ステータスだけ検証する
+const ensureOk = (res) => {
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+}
+
 export const fetchLists = () =>
   fetch(`${BASE}/lists`).then(json)
 
@@ -23,4 +28,4 @@ export const updateList = (id, title) =>
   }).then(json)
 
 export const deleteList = (id) =>
-  fetch(`${BASE}/lists/${id}`, { method: 'DELETE' })
+  fetch(`${BASE}/lists/${id}`, { method: 'DELETE' }).then(ensureOk)

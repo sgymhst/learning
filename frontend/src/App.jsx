@@ -78,17 +78,22 @@ export default function App() {
 
   const handleConfirmDelete = async () => {
     const { type, id } = deleteTarget
-    if (type === 'card') {
-      await deleteCard(id)
-      setLists(prev => prev.map(list => ({
-        ...list,
-        cards: list.cards.filter(c => c.id !== id),
-      })))
-    } else {
-      await deleteList(id)
-      setLists(prev => prev.filter(list => list.id !== id))
-    }
     setDeleteTarget(null)
+    try {
+      if (type === 'card') {
+        await deleteCard(id)
+        setLists(prev => prev.map(list => ({
+          ...list,
+          cards: list.cards.filter(c => c.id !== id),
+        })))
+      } else {
+        await deleteList(id)
+        setLists(prev => prev.filter(list => list.id !== id))
+      }
+    } catch {
+      // 削除できていないので state は変えない。再試行で最新状態を取り直す
+      setError(type === 'card' ? 'カードの削除に失敗しました' : 'リストの削除に失敗しました')
+    }
   }
 
   return (

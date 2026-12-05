@@ -5,6 +5,11 @@ const json = (res) => {
   return res.json()
 }
 
+// 204 No Content はボディが無いため json() は使えない。ステータスだけ検証する
+const ensureOk = (res) => {
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+}
+
 export const createCard = (listId, { title, memo, dueDate }) =>
   fetch(`${BASE}/lists/${listId}/cards`, {
     method: 'POST',
@@ -20,7 +25,7 @@ export const updateCard = (id, { title, memo, dueDate }) =>
   }).then(json)
 
 export const deleteCard = (id) =>
-  fetch(`${BASE}/cards/${id}`, { method: 'DELETE' })
+  fetch(`${BASE}/cards/${id}`, { method: 'DELETE' }).then(ensureOk)
 
 export const moveCard = (id, { targetListId, targetPosition }) =>
   fetch(`${BASE}/cards/${id}/move`, {
