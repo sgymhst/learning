@@ -3,6 +3,7 @@ package com.trello.backend.controller;
 import com.trello.backend.dto.BoardListRequest;
 import com.trello.backend.dto.BoardListResponse;
 import com.trello.backend.service.BoardListService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,12 +28,12 @@ public class BoardListController {
     }
 
     @PostMapping
-    public BoardListResponse createList(@RequestBody BoardListRequest request) {
+    public BoardListResponse createList(@Valid @RequestBody BoardListRequest request) {
         return BoardListResponse.from(boardListService.createList(request.title()));
     }
 
     @PutMapping("/{id}")
-    public BoardListResponse updateList(@PathVariable Long id, @RequestBody BoardListRequest request) {
+    public BoardListResponse updateList(@PathVariable Long id, @Valid @RequestBody BoardListRequest request) {
         return BoardListResponse.from(boardListService.updateList(id, request.title()));
     }
 
