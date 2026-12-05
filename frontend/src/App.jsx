@@ -31,10 +31,16 @@ export default function App() {
   }, [])
 
   const loadLists = () => {
-    setError(null)
     fetchLists()
       .then(setLists)
       .catch(() => setError('データの取得に失敗しました'))
+  }
+
+  // 再試行ボタン用。error を消してから取り直す
+  // （初回は error が元々 null なので、effect 内で同期的に setState しないよう分けている）
+  const handleRetry = () => {
+    setError(null)
+    loadLists()
   }
 
   useEffect(() => {
@@ -162,7 +168,7 @@ export default function App() {
       {error ? (
         <div className={styles.error}>
           <p>{error}</p>
-          <button className={styles.retryButton} onClick={loadLists}>再試行</button>
+          <button className={styles.retryButton} onClick={handleRetry}>再試行</button>
         </div>
       ) : (
         <Board

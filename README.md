@@ -60,6 +60,24 @@ cd backend
 
 `http://localhost:8080` で API が起動する。
 
+#### 設定とプロファイル
+
+何も指定しなければ `dev` プロファイルで起動し、ローカルの PostgreSQL（`docker-compose.yml`）に接続する。接続情報とエラー詳細の出力は `application-dev.properties` にある。
+
+`dev` 以外（本番など）で起動する場合は、プロファイルを明示し、DB 接続情報を環境変数で渡す。`application.properties` にパスワードは書かれていない。
+
+```bash
+SPRING_PROFILES_ACTIVE=prod \
+DB_URL=jdbc:postgresql://<host>:5432/<db> \
+DB_USERNAME=<user> \
+DB_PASSWORD=<password> \
+./mvnw spring-boot:run
+```
+
+`DB_URL` / `DB_USERNAME` / `DB_PASSWORD` の**3つとも必要**。足りないと起動に失敗する。このとき Spring は未解決の `${DB_URL}` をそのまま文字列として使うため、エラーに `${DB_URL}` や `${DB_USERNAME}` という名前が出る。それが足りない環境変数。
+
+`dev` ファイルのパスワードはローカルの使い捨て DB 用で、`docker-compose.yml` と同じ値。
+
 ### 3. フロントエンド起動
 
 ```bash
@@ -74,11 +92,11 @@ Vite のプロキシ設定によりバックエンドへのリクエストは自
 ### テストの実行
 
 ```bash
-# バックエンド（BackendApplicationTests が PostgreSQL に接続するため、先に docker compose up -d が必要）
+# バックエンド（インメモリの H2 を使うため、DB の起動は不要）
 cd backend
 ./mvnw test
 
-# フロントエンド（DB・バックエンドの起動は不要）
+# フロントエンド（DB・バックエンドの起動は不要。lint は警告 1 件でも失敗する）
 cd frontend
 npm test
 npm run lint

@@ -63,6 +63,19 @@ describe('初回ロード', () => {
     expect(await screen.findByText('ToDo')).toBeInTheDocument()
     expect(screen.queryByText('データの取得に失敗しました')).not.toBeInTheDocument()
   })
+
+  it('再試行しても失敗した場合は、全画面エラーが表示されたままになる', async () => {
+    const user = userEvent.setup()
+    listsApi.fetchLists.mockRejectedValue(new Error('HTTP 500'))
+
+    render(<App />)
+    await screen.findByText('データの取得に失敗しました')
+    await user.click(screen.getByRole('button', { name: '再試行' }))
+
+    await vi.waitFor(() => expect(listsApi.fetchLists).toHaveBeenCalledTimes(2))
+    expect(await screen.findByText('データの取得に失敗しました')).toBeInTheDocument()
+    expect(screen.queryByText('ToDo')).not.toBeInTheDocument()
+  })
 })
 
 describe('個別操作の失敗: 通知を出し、盤面は消えない', () => {
