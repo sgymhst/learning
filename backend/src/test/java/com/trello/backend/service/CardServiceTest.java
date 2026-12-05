@@ -10,6 +10,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import java.util.Optional;
@@ -17,6 +18,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -43,6 +45,60 @@ class CardServiceTest {
         card.setPosition(0);
         card.setList(list);
         return card;
+    }
+
+    private Card cardAt(Long id, String title, int position, BoardList list) {
+        Card card = new Card();
+        card.setId(id);
+        card.setTitle(title);
+        card.setPosition(position);
+        card.setList(list);
+        return card;
+    }
+
+    @Test
+    void deleteCard_削除後に残ったカードのpositionが0から詰め直される() {
+        BoardList list = new BoardList();
+        list.setId(1L);
+        Card a = cardAt(1L, "A", 0, list);
+        Card b = cardAt(2L, "B", 1, list);
+        Card c = cardAt(3L, "C", 2, list);
+
+        when(cardRepository.findById(2L)).thenReturn(Optional.of(b));
+        when(cardRepository.findByListOrderByPositionAsc(list))
+                .thenReturn(new ArrayList<>(List.of(a, b, c)));
+
+        cardService.deleteCard(2L);
+
+        verify(cardRepository).delete(b);
+        assertThat(a.getPosition()).isEqualTo(0);
+        assertThat(c.getPosition()).isEqualTo(1);
+    }
+
+    @Test
+    void deleteCard_末尾を削除しても残りのpositionは連番のまま() {
+        BoardList list = new BoardList();
+        list.setId(1L);
+        Card a = cardAt(1L, "A", 0, list);
+        Card b = cardAt(2L, "B", 1, list);
+
+        when(cardRepository.findById(2L)).thenReturn(Optional.of(b));
+        when(cardRepository.findByListOrderByPositionAsc(list))
+                .thenReturn(new ArrayList<>(List.of(a, b)));
+
+        cardService.deleteCard(2L);
+
+        assertThat(a.getPosition()).isEqualTo(0);
+    }
+
+    @Test
+    void deleteCard_存在しないIDでは削除もsaveも行わない() {
+        when(cardRepository.findById(99L)).thenReturn(Optional.empty());
+
+        cardService.deleteCard(99L);
+
+        verify(cardRepository, never()).delete(any(Card.class));
+        verify(cardRepository, never()).saveAll(any());
     }
 
     @Test

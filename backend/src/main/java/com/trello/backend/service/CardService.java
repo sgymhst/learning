@@ -62,7 +62,19 @@ public class CardService {
     }
 
     public void deleteCard(Long id) {
-        cardRepository.deleteById(id);
+        // 存在しないIDは何もしない（既存の 204 応答を変えないため）
+        Card card = cardRepository.findById(id).orElse(null);
+        if (card == null) return;
+
+        List<Card> siblings = cardRepository.findByListOrderByPositionAsc(card.getList());
+        cardRepository.delete(card);
+
+        // createCard は position の連番（0..n-1）を前提に件数で採番するため、削除後に詰め直す
+        siblings.remove(card);
+        for (int i = 0; i < siblings.size(); i++) {
+            siblings.get(i).setPosition(i);
+        }
+        cardRepository.saveAll(siblings);
     }
 
     // カードをリスト間移動 or リスト内並び替え（D&D用）

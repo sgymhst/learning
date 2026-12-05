@@ -37,6 +37,18 @@ public class BoardListService {
     }
 
     public void deleteList(Long id) {
-        boardListRepository.deleteById(id);
+        // 存在しないIDは何もしない（既存の 204 応答を変えないため）
+        BoardList list = boardListRepository.findById(id).orElse(null);
+        if (list == null) return;
+
+        List<BoardList> siblings = boardListRepository.findAllByOrderByPositionAsc();
+        boardListRepository.delete(list);
+
+        // createList は position の連番（0..n-1）を前提に件数で採番するため、削除後に詰め直す
+        siblings.remove(list);
+        for (int i = 0; i < siblings.size(); i++) {
+            siblings.get(i).setPosition(i);
+        }
+        boardListRepository.saveAll(siblings);
     }
 }
