@@ -98,6 +98,15 @@ public class CardService {
         // 移動先のカードのpositionをずらす
         List<Card> targetCards = cardRepository.findByListOrderByPositionAsc(targetList);
         targetCards.remove(card);
+
+        // targetPosition の上限は移動先リストのカード件数に依存するため、DTO の @Min では検証できない。
+        // 範囲外のまま add(index, card) に渡すと IndexOutOfBoundsException になるので、ここで弾く。
+        if (targetPosition > targetCards.size()) {
+            throw new IllegalArgumentException(
+                    "移動先の位置が範囲外です: targetPosition=" + targetPosition
+                            + ", 移動先リストのカード件数=" + targetCards.size());
+        }
+
         targetCards.add(targetPosition, card);
         for (int i = 0; i < targetCards.size(); i++) {
             targetCards.get(i).setPosition(i);

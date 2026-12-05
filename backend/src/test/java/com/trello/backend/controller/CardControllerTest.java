@@ -12,9 +12,15 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(CardController.class)
@@ -113,5 +119,127 @@ class CardControllerTest {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].title").value("春のタスク"))
                 .andExpect(jsonPath("$[1].title").value("春の計画"));
+    }
+
+    // ----- 以下、リクエスト検証（Issue #46）に対するテスト -----
+    // 検証の目的は「不正な入力が Service / DB まで到達しないこと」なので、
+    // ステータスとメッセージだけでなく verifyNoInteractions でサービス未到達も確認する。
+
+    @Test
+    void createCard_titleが無い場合は400でフィールドエラーを返す() throws Exception {
+        mockMvc.perform(post("/api/lists/1/cards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("入力内容に誤りがあります"))
+                .andExpect(jsonPath("$.errors.title").value("カードのタイトルは必須です"));
+
+        verifyNoInteractions(cardService);
+    }
+
+    @Test
+    void createCard_titleが空白のみの場合は400を返す() throws Exception {
+        mockMvc.perform(post("/api/lists/1/cards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"   \",\"memo\":\"メモ\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.title").value("カードのタイトルは必須です"));
+
+        verifyNoInteractions(cardService);
+    }
+
+    @Test
+    void createCard_titleが256文字の場合は400を返す() throws Exception {
+        String tooLong = "a".repeat(256);
+
+        mockMvc.perform(post("/api/lists/1/cards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"" + tooLong + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.title").value("カードのタイトルは255文字以内で入力してください"));
+
+        verifyNoInteractions(cardService);
+    }
+
+    @Test
+    void createCard_memoがnullでも受け付ける() throws Exception {
+        Card card = buildCard(1L, "買い物", null);
+        when(cardService.createCard(anyLong(), anyString(), any(), any())).thenReturn(card);
+
+        mockMvc.perform(post("/api/lists/1/cards")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"買い物\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("買い物"));
+    }
+
+    @Test
+    void updateCard_titleが無い場合は400を返す() throws Exception {
+        mockMvc.perform(put("/api/cards/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"memo\":\"メモだけ更新\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.title").value("カードのタイトルは必須です"));
+
+        verifyNoInteractions(cardService);
+    }
+
+    @Test
+    void updateCard_正常なtitleはサービスに渡る() throws Exception {
+        Card card = buildCard(1L, "変更後", "メモ");
+        when(cardService.updateCard(anyLong(), anyString(), any(), any())).thenReturn(card);
+
+        mockMvc.perform(put("/api/cards/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"変更後\",\"memo\":\"メモ\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("変更後"));
+    }
+
+    @Test
+    void moveCard_targetListIdがnullの場合は400を返す() throws Exception {
+        mockMvc.perform(patch("/api/cards/1/move")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"targetListId\":null,\"targetPosition\":0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.targetListId").value("移動先リストIDは必須です"));
+
+        verifyNoInteractions(cardService);
+    }
+
+    @Test
+    void moveCard_targetPositionが負の場合は400を返す() throws Exception {
+        mockMvc.perform(patch("/api/cards/1/move")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"targetListId\":2,\"targetPosition\":-1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.targetPosition").value("移動先の位置は0以上で指定してください"));
+
+        verifyNoInteractions(cardService);
+    }
+
+    @Test
+    void moveCard_複数のフィールドが不正な場合は両方のエラーを返す() throws Exception {
+        mockMvc.perform(patch("/api/cards/1/move")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"targetListId\":null,\"targetPosition\":-5}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.targetListId").value("移動先リストIDは必須です"))
+                .andExpect(jsonPath("$.errors.targetPosition").value("移動先の位置は0以上で指定してください"))
+                .andExpect(jsonPath("$.errors.length()").value(2));
+
+        verifyNoInteractions(cardService);
+    }
+
+    @Test
+    void moveCard_正常なリクエストはサービスに渡る() throws Exception {
+        Card card = buildCard(1L, "テストカード", "メモ内容");
+        when(cardService.moveCard(1L, 2L, 0)).thenReturn(card);
+
+        mockMvc.perform(patch("/api/cards/1/move")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"targetListId\":2,\"targetPosition\":0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
     }
 }

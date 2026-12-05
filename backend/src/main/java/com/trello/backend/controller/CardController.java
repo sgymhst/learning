@@ -5,6 +5,7 @@ import com.trello.backend.dto.CardResponse;
 import com.trello.backend.dto.CompleteCardRequest;
 import com.trello.backend.dto.MoveCardRequest;
 import com.trello.backend.service.CardService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,12 +41,12 @@ public class CardController {
     }
 
     @PostMapping("/lists/{listId}/cards")
-    public CardResponse createCard(@PathVariable Long listId, @RequestBody CardRequest request) {
+    public CardResponse createCard(@PathVariable Long listId, @Valid @RequestBody CardRequest request) {
         return CardResponse.from(cardService.createCard(listId, request.title(), request.memo(), request.dueDate()));
     }
 
     @PutMapping("/cards/{id}")
-    public CardResponse updateCard(@PathVariable Long id, @RequestBody CardRequest request) {
+    public CardResponse updateCard(@PathVariable Long id, @Valid @RequestBody CardRequest request) {
         return CardResponse.from(cardService.updateCard(id, request.title(), request.memo(), request.dueDate()));
     }
 
@@ -56,12 +57,12 @@ public class CardController {
     }
 
     @PatchMapping("/cards/{id}/move")
-    public CardResponse moveCard(@PathVariable Long id, @RequestBody MoveCardRequest request) {
+    public CardResponse moveCard(@PathVariable Long id, @Valid @RequestBody MoveCardRequest request) {
         return CardResponse.from(cardService.moveCard(id, request.targetListId(), request.targetPosition()));
     }
 
     @PatchMapping("/cards/{id}/complete")
-    public CardResponse completeCard(@PathVariable Long id, @RequestBody CompleteCardRequest request) {
+    public CardResponse completeCard(@PathVariable Long id, @Valid @RequestBody CompleteCardRequest request) {
         return CardResponse.from(cardService.setCompleted(id, request.completed()));
     }
 }

@@ -181,4 +181,90 @@ class CardServiceTest {
         assertThat(result).extracting(Card::getTitle)
                 .containsExactly("春のタスク", "春の計画");
     }
+
+    // ----- 以下、moveCard の targetPosition 上限検証（Issue #46）に対するテスト -----
+    // 上限は移動先リストのカード件数に依存するため DTO の @Min では表現できず、
+    // Service 側で弾いている。範囲外のまま add(index, card) に渡すと
+    // IndexOutOfBoundsException になる経路の回帰テスト。
+
+    @Test
+    void moveCard_targetPositionが移動先の件数を超える場合は例外を投げる() {
+        BoardList sourceList = new BoardList();
+        sourceList.setId(1L);
+        BoardList targetList = new BoardList();
+        targetList.setId(2L);
+
+        Card moving = cardAt(1L, "移動するカード", 0, sourceList);
+        Card x = cardAt(2L, "X", 0, targetList);
+        Card y = cardAt(3L, "Y", 1, targetList);
+
+        when(cardRepository.findById(1L)).thenReturn(Optional.of(moving));
+        when(boardListRepository.findById(2L)).thenReturn(Optional.of(targetList));
+        when(cardRepository.findByListOrderByPositionAsc(sourceList))
+                .thenReturn(new ArrayList<>(List.of(moving)));
+        when(cardRepository.findByListOrderByPositionAsc(targetList))
+                .thenReturn(new ArrayList<>(List.of(x, y)));
+
+        // 移動先は2件なので 0..2 が有効。9999 は範囲外。
+        assertThatThrownBy(() -> cardService.moveCard(1L, 2L, 9999))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("移動先の位置が範囲外です")
+                .hasMessageContaining("targetPosition=9999")
+                .hasMessageContaining("移動先リストのカード件数=2");
+
+        // 弾いた時点でカード自身は保存されず、移動先の並びも崩れていない
+        verify(cardRepository, never()).save(any(Card.class));
+        assertThat(moving.getList()).isSameAs(sourceList);
+        assertThat(x.getPosition()).isEqualTo(0);
+        assertThat(y.getPosition()).isEqualTo(1);
+    }
+
+    @Test
+    void moveCard_targetPositionが移動先の件数と等しい場合は末尾に追加できる() {
+        BoardList sourceList = new BoardList();
+        sourceList.setId(1L);
+        BoardList targetList = new BoardList();
+        targetList.setId(2L);
+
+        Card moving = cardAt(1L, "移動するカード", 0, sourceList);
+        Card x = cardAt(2L, "X", 0, targetList);
+        Card y = cardAt(3L, "Y", 1, targetList);
+
+        when(cardRepository.findById(1L)).thenReturn(Optional.of(moving));
+        when(boardListRepository.findById(2L)).thenReturn(Optional.of(targetList));
+        when(cardRepository.findByListOrderByPositionAsc(sourceList))
+                .thenReturn(new ArrayList<>(List.of(moving)));
+        when(cardRepository.findByListOrderByPositionAsc(targetList))
+                .thenReturn(new ArrayList<>(List.of(x, y)));
+        when(cardRepository.save(moving)).thenReturn(moving);
+
+        Card result = cardService.moveCard(1L, 2L, 2);
+
+        assertThat(result.getList()).isSameAs(targetList);
+        assertThat(result.getPosition()).isEqualTo(2);
+        assertThat(x.getPosition()).isEqualTo(0);
+        assertThat(y.getPosition()).isEqualTo(1);
+    }
+
+    @Test
+    void moveCard_同じリスト内の並び替えでも上限を超える位置は弾く() {
+        BoardList list = new BoardList();
+        list.setId(1L);
+
+        Card a = cardAt(1L, "A", 0, list);
+        Card b = cardAt(2L, "B", 1, list);
+        Card c = cardAt(3L, "C", 2, list);
+
+        when(cardRepository.findById(1L)).thenReturn(Optional.of(a));
+        when(boardListRepository.findById(1L)).thenReturn(Optional.of(list));
+        when(cardRepository.findByListOrderByPositionAsc(list))
+                .thenReturn(new ArrayList<>(List.of(a, b, c)));
+
+        // 同一リスト内では自身を抜いた2件が基準になるため、有効な位置は 0..2
+        assertThatThrownBy(() -> cardService.moveCard(1L, 1L, 3))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("移動先リストのカード件数=2");
+
+        verify(cardRepository, never()).save(any(Card.class));
+    }
 }
