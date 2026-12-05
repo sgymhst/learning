@@ -94,10 +94,12 @@ class CardServiceTest {
     }
 
     @Test
-    void deleteCard_存在しないIDでは削除もsaveも行わない() {
+    void deleteCard_存在しないIDではResourceNotFoundExceptionを投げ削除もsaveも行わない() {
         when(cardRepository.findById(99L)).thenReturn(Optional.empty());
 
-        cardService.deleteCard(99L);
+        assertThatThrownBy(() -> cardService.deleteCard(99L))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Card not found: 99");
 
         verify(cardRepository, never()).delete(any(Card.class));
         verify(cardRepository, never()).saveAll(any());

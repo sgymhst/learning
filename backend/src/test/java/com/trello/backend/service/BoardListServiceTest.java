@@ -55,10 +55,12 @@ class BoardListServiceTest {
     }
 
     @Test
-    void deleteList_存在しないIDでは削除もsaveも行わない() {
+    void deleteList_存在しないIDではResourceNotFoundExceptionを投げ削除もsaveも行わない() {
         when(boardListRepository.findById(99L)).thenReturn(Optional.empty());
 
-        boardListService.deleteList(99L);
+        assertThatThrownBy(() -> boardListService.deleteList(99L))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("List not found: 99");
 
         verify(boardListRepository, never()).delete(any(BoardList.class));
         verify(boardListRepository, never()).saveAll(any());
