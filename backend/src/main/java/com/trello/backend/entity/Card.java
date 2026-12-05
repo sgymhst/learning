@@ -28,6 +28,9 @@ public class Card {
     @Column
     private LocalDate dueDate;
 
+    @Column(columnDefinition = "boolean not null default false")
+    private boolean completed = false;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
@@ -62,6 +65,9 @@ public class Card {
 
     public LocalDate getDueDate() { return dueDate; }
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+
+    public boolean isCompleted() { return completed; }
+    public void setCompleted(boolean completed) { this.completed = completed; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

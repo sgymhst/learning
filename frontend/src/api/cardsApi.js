@@ -29,5 +29,12 @@ export const moveCard = (id, { targetListId, targetPosition }) =>
     body: JSON.stringify({ targetListId, targetPosition }),
   }).then(json)
 
+export const setCardCompleted = (id, completed) =>
+  fetch(`${BASE}/cards/${id}/complete`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ completed }),
+  }).then(json)
+
 export const searchCards = (q) =>
   fetch(`${BASE}/cards/search?q=${encodeURIComponent(q)}`).then(json)

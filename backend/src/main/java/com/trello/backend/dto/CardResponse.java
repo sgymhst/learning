@@ -9,6 +9,7 @@ public class CardResponse {
     public String title;
     public String memo;
     public LocalDate dueDate;
+    public boolean completed;
     public int position;
     public Long listId;
     public LocalDateTime createdAt;
@@ -20,6 +21,7 @@ public class CardResponse {
         r.title = card.getTitle();
         r.memo = card.getMemo();
         r.dueDate = card.getDueDate();
+        r.completed = card.isCompleted();
         r.position = card.getPosition();
         r.listId = card.getList().getId();
         r.createdAt = card.getCreatedAt();

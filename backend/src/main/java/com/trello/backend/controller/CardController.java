@@ -2,6 +2,7 @@ package com.trello.backend.controller;
 
 import com.trello.backend.dto.CardRequest;
 import com.trello.backend.dto.CardResponse;
+import com.trello.backend.dto.CompleteCardRequest;
 import com.trello.backend.dto.MoveCardRequest;
 import com.trello.backend.service.CardService;
 import org.springframework.http.ResponseEntity;
@@ -57,5 +58,10 @@ public class CardController {
     @PatchMapping("/cards/{id}/move")
     public CardResponse moveCard(@PathVariable Long id, @RequestBody MoveCardRequest request) {
         return CardResponse.from(cardService.moveCard(id, request.targetListId(), request.targetPosition()));
+    }
+
+    @PatchMapping("/cards/{id}/complete")
+    public CardResponse completeCard(@PathVariable Long id, @RequestBody CompleteCardRequest request) {
+        return CardResponse.from(cardService.setCompleted(id, request.completed()));
     }
 }

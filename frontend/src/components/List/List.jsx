@@ -4,7 +4,7 @@ import ListTitle from './ListTitle'
 import AddCard from '../AddCard/AddCard'
 import styles from './List.module.css'
 
-export default function List({ list, onAddCard, onUpdateList, onDeleteList, onDeleteCard, onOpenCard, onCardMove }) {
+export default function List({ list, onAddCard, onUpdateList, onDeleteList, onDeleteCard, onOpenCard, onCardMove, onToggleComplete }) {
   return (
     <div className={styles.container} data-list-id={list.id}>
       <div className={styles.header}>
@@ -35,6 +35,7 @@ export default function List({ list, onAddCard, onUpdateList, onDeleteList, onDe
               card={card}
               onDelete={onDeleteCard}
               onOpen={onOpenCard}
+              onToggleComplete={onToggleComplete}
             />
           </div>
         ))}

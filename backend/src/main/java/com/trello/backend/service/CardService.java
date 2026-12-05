@@ -54,6 +54,13 @@ public class CardService {
         return cardRepository.save(card);
     }
 
+    public Card setCompleted(Long id, boolean completed) {
+        Card card = cardRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Card not found: " + id));
+        card.setCompleted(completed);
+        return cardRepository.save(card);
+    }
+
     public void deleteCard(Long id) {
         cardRepository.deleteById(id);
     }

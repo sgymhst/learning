@@ -22,13 +22,25 @@ function isOverdue(dateStr) {
   return new Date(dateStr) < today
 }
 
-export default function Card({ card, onDelete, onOpen }) {
+export default function Card({ card, onDelete, onOpen, onToggleComplete }) {
   const dateLabel = formatDate(card.dueDate)
-  const overdue = isOverdue(card.dueDate)
-  const dueSoon = !overdue && isDueSoon(card.dueDate)
+  // 完了済みカードは期限切れ・期限間近の警告色を出さない
+  const overdue = !card.completed && isOverdue(card.dueDate)
+  const dueSoon = !card.completed && !overdue && isDueSoon(card.dueDate)
 
   return (
-    <div className={styles.card} onClick={() => onOpen(card)}>
+    <div
+      className={`${styles.card} ${card.completed ? styles.completed : ''}`}
+      onClick={() => onOpen(card)}
+    >
+      <input
+        type="checkbox"
+        className={styles.checkbox}
+        checked={card.completed}
+        onClick={e => e.stopPropagation()}
+        onChange={e => onToggleComplete(card.id, e.target.checked)}
+        title={card.completed ? '未完了に戻す' : '完了としてマーク'}
+      />
       <div className={styles.body}>
         <span className={styles.title}>{card.title}</span>
         {dateLabel && (
