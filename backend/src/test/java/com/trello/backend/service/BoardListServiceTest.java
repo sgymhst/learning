@@ -1,6 +1,7 @@
 package com.trello.backend.service;
 
 import com.trello.backend.entity.BoardList;
+import com.trello.backend.exception.ResourceNotFoundException;
 import com.trello.backend.repository.BoardListRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -60,5 +62,17 @@ class BoardListServiceTest {
 
         verify(boardListRepository, never()).delete(any(BoardList.class));
         verify(boardListRepository, never()).saveAll(any());
+    }
+
+    // ----- Issue #47: 存在しないリストは ResourceNotFoundException（→ 404）になること -----
+
+    @Test
+    void updateList_リストが存在しない場合はResourceNotFoundException() {
+        when(boardListRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> boardListService.updateList(999L, "x"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("List not found: 999");
+        verify(boardListRepository, never()).save(any(BoardList.class));
     }
 }

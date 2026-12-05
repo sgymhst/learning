@@ -96,7 +96,7 @@ class BoardListControllerTest {
         mockMvc.perform(post("/api/lists")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"" + maxLength + "\"}"))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value(maxLength));
     }
 
@@ -107,7 +107,7 @@ class BoardListControllerTest {
         mockMvc.perform(post("/api/lists")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"やること\"}"))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.title").value("やること"));
     }

@@ -169,7 +169,7 @@ class CardControllerTest {
         mockMvc.perform(post("/api/lists/1/cards")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"買い物\"}"))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value("買い物"));
     }
 

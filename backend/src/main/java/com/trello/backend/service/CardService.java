@@ -2,6 +2,8 @@ package com.trello.backend.service;
 
 import com.trello.backend.entity.BoardList;
 import com.trello.backend.entity.Card;
+import com.trello.backend.exception.InvalidRequestException;
+import com.trello.backend.exception.ResourceNotFoundException;
 import com.trello.backend.repository.BoardListRepository;
 import com.trello.backend.repository.CardRepository;
 import org.springframework.stereotype.Service;
@@ -26,15 +28,16 @@ public class CardService {
         return cardRepository.searchByKeyword(keyword);
     }
 
+    @Transactional(readOnly = true)
     public List<Card> getCardsByListId(Long listId) {
         BoardList list = boardListRepository.findById(listId)
-                .orElseThrow(() -> new RuntimeException("List not found: " + listId));
+                .orElseThrow(() -> new ResourceNotFoundException("List not found: " + listId));
         return cardRepository.findByListOrderByPositionAsc(list);
     }
 
     public Card createCard(Long listId, String title, String memo, java.time.LocalDate dueDate) {
         BoardList list = boardListRepository.findById(listId)
-                .orElseThrow(() -> new RuntimeException("List not found: " + listId));
+                .orElseThrow(() -> new ResourceNotFoundException("List not found: " + listId));
         int position = cardRepository.findByListOrderByPositionAsc(list).size();
         Card card = new Card();
         card.setTitle(title);
@@ -47,7 +50,7 @@ public class CardService {
 
     public Card updateCard(Long id, String title, String memo, java.time.LocalDate dueDate) {
         Card card = cardRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Card not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Card not found: " + id));
         card.setTitle(title);
         card.setMemo(memo);
         card.setDueDate(dueDate);
@@ -56,7 +59,7 @@ public class CardService {
 
     public Card setCompleted(Long id, boolean completed) {
         Card card = cardRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Card not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Card not found: " + id));
         card.setCompleted(completed);
         return cardRepository.save(card);
     }
@@ -80,9 +83,9 @@ public class CardService {
     // カードをリスト間移動 or リスト内並び替え（D&D用）
     public Card moveCard(Long cardId, Long targetListId, int targetPosition) {
         Card card = cardRepository.findById(cardId)
-                .orElseThrow(() -> new RuntimeException("Card not found: " + cardId));
+                .orElseThrow(() -> new ResourceNotFoundException("Card not found: " + cardId));
         BoardList targetList = boardListRepository.findById(targetListId)
-                .orElseThrow(() -> new RuntimeException("List not found: " + targetListId));
+                .orElseThrow(() -> new ResourceNotFoundException("List not found: " + targetListId));
 
         // 元のリストのカードを詰める
         BoardList sourceList = card.getList();
@@ -102,7 +105,7 @@ public class CardService {
         // targetPosition の上限は移動先リストのカード件数に依存するため、DTO の @Min では検証できない。
         // 範囲外のまま add(index, card) に渡すと IndexOutOfBoundsException になるので、ここで弾く。
         if (targetPosition > targetCards.size()) {
-            throw new IllegalArgumentException(
+            throw new InvalidRequestException(
                     "移動先の位置が範囲外です: targetPosition=" + targetPosition
                             + ", 移動先リストのカード件数=" + targetCards.size());
         }
