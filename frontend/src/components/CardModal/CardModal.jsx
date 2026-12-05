@@ -8,8 +8,9 @@ export default function CardModal({ card, onSave, onDelete, onClose }) {
 
   const handleSave = async () => {
     if (!title.trim()) return
-    await onSave(card.id, { title: title.trim(), memo, dueDate: dueDate || null })
-    onClose()
+    const ok = await onSave(card.id, { title: title.trim(), memo, dueDate: dueDate || null })
+    // 失敗したときはモーダルを開いたままにし、入力内容を失わない
+    if (ok) onClose()
   }
 
   const handleDelete = () => {

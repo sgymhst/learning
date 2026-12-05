@@ -71,6 +71,19 @@ npm run dev
 `http://localhost:5173` でアプリが起動する。  
 Vite のプロキシ設定によりバックエンドへのリクエストは自動で転送される。
 
+### テストの実行
+
+```bash
+# バックエンド（BackendApplicationTests が PostgreSQL に接続するため、先に docker compose up -d が必要）
+cd backend
+./mvnw test
+
+# フロントエンド（DB・バックエンドの起動は不要）
+cd frontend
+npm test
+npm run lint
+```
+
 ---
 
 ## データのバックアップと復元

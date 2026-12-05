@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { searchCards } from '../../api/cardsApi'
 import styles from './Header.module.css'
 
-export default function Header({ lists, onOpenCard }) {
+export default function Header({ lists, onOpenCard, onError }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [isOpen, setIsOpen] = useState(false)
@@ -25,10 +25,12 @@ export default function Header({ lists, onOpenCard }) {
       } catch {
         setResults([])
         setIsOpen(false)
+        // 「該当なし」と区別がつかなくなるため、失敗は黙って捨てずに通知する
+        onError('カードの検索に失敗しました')
       }
     }, 300)
     return () => clearTimeout(timerRef.current)
-  }, [query])
+  }, [query, onError])
 
   // 外側クリックで閉じる
   useEffect(() => {
