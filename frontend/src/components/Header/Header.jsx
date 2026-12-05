@@ -11,11 +11,9 @@ export default function Header({ lists, onOpenCard, onError }) {
 
   // デバウンス検索
   useEffect(() => {
-    if (!query.trim()) {
-      setResults([])
-      setIsOpen(false)
-      return
-    }
+    // 空のときは検索しない。結果のクリアは入力時（handleChange）に行う
+    // （effect 内で同期的に setState すると、余分な再レンダリングが起きる）
+    if (!query.trim()) return
     clearTimeout(timerRef.current)
     timerRef.current = setTimeout(async () => {
       try {
@@ -43,9 +41,20 @@ export default function Header({ lists, onOpenCard, onError }) {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
+  const handleChange = (e) => {
+    const value = e.target.value
+    setQuery(value)
+    // 空にしたら前回の結果を残さない（打ち直したときに古い結果が一瞬出るのを防ぐ）
+    if (!value.trim()) {
+      setResults([])
+      setIsOpen(false)
+    }
+  }
+
   const handleSelect = (card) => {
     onOpenCard(card)
     setQuery('')
+    setResults([])
     setIsOpen(false)
   }
 
@@ -64,7 +73,7 @@ export default function Header({ lists, onOpenCard, onError }) {
           type="text"
           placeholder="カードを検索..."
           value={query}
-          onChange={e => setQuery(e.target.value)}
+          onChange={handleChange}
           onFocus={() => results.length > 0 && setIsOpen(true)}
         />
         {isOpen && (
