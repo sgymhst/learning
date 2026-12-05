@@ -1,0 +1,3 @@
+# DBバックアップ（実データを含むためコミットしない）
+backup.sql
+backup-*.sql
