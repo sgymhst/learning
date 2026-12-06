@@ -120,6 +120,54 @@ class CardRepositoryTest {
                 .containsExactly("task-t0", "task-t1", "task-t2", "task-d0", "task-d1");
     }
 
+    // ----- searchByKeyword: LIKE のワイルドカード文字（#67） -----
+
+    @Test
+    void searchByKeyword_パーセントはワイルドカードではなく文字として扱う() {
+        persistCard(todo, "abc", null, 0);
+        persistCard(todo, "100% done", null, 1);
+        persistCard(todo, "a_b", null, 2);
+        persistCard(doing, "memo側", "達成率50%", 0);
+
+        assertThat(cardRepository.searchByKeyword("%"))
+                .extracting(Card::getTitle)
+                .containsExactlyInAnyOrder("100% done", "memo側");
+    }
+
+    @Test
+    void searchByKeyword_アンダースコアはワイルドカードではなく文字として扱う() {
+        persistCard(todo, "abc", null, 0);
+        persistCard(todo, "a_b", null, 1);
+        persistCard(todo, "xyz", "snake_case", 2);
+
+        assertThat(cardRepository.searchByKeyword("_"))
+                .extracting(Card::getTitle)
+                .containsExactlyInAnyOrder("a_b", "xyz");
+    }
+
+    @Test
+    void searchByKeyword_アンダースコアを含む語は1文字違いの別の語に一致しない() {
+        persistCard(todo, "a_b", null, 0);
+        persistCard(todo, "axb", null, 1);
+
+        assertThat(cardRepository.searchByKeyword("a_b"))
+                .extracting(Card::getTitle)
+                .containsExactly("a_b");
+    }
+
+    @Test
+    void searchByKeyword_バックスラッシュも文字として扱う() {
+        persistCard(todo, "C:\\temp", null, 0);
+        persistCard(todo, "C:temp", null, 1);
+
+        assertThat(cardRepository.searchByKeyword("C:\\t"))
+                .extracting(Card::getTitle)
+                .containsExactly("C:\\temp");
+        assertThat(cardRepository.searchByKeyword("\\"))
+                .extracting(Card::getTitle)
+                .containsExactly("C:\\temp");
+    }
+
     // ----- findByListOrderByPositionAsc -----
 
     @Test
