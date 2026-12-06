@@ -7,11 +7,9 @@
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
 
     // a11y 全般は docs/08_非機能要件.md で対象外（報告書 S4-1 に既知の制約として記録済み）。
-    // 下の4つは現状のコードが違反しているため off にしている。直す Issue で on に戻すこと。
+    // 下の3つは現状のコードが違反しているため off にしている。直す Issue で on に戻すこと。
     "jsx-a11y/click-events-have-key-events": "off",
     "jsx-a11y/no-static-element-interactions": "off",
-    "jsx-a11y/no-autofocus": "off",
-    // label と input の関連付けは #53 で直す。#53 のマージ時にこの行を消して有効化する
-    "jsx-a11y/label-has-associated-control": "off"
+    "jsx-a11y/no-autofocus": "off"
   }
 }

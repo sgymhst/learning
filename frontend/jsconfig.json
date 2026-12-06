@@ -12,5 +12,5 @@
     "types": ["vite/client", "vitest/globals"]
   },
   "include": ["src", "vite.config.js"],
-  "exclude": ["src/**/*.test.jsx", "src/test"]
+  "exclude": ["src/**/*.test.jsx", "src/**/*.test.js", "src/test"]
 }
