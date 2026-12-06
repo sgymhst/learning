@@ -26,7 +26,7 @@ export default function List({ list, onAddCard, onUpdateList, onDeleteList, onDe
         onEnd={(evt) => {
           // 特定できない場合は NaN ではなく null を渡す。呼び出し側は API を呼ばずに表示を戻す
           const cardId = toId(evt.item?.dataset?.cardId)
-          const toListId = toId(evt.to?.closest('[data-list-id]')?.dataset?.listId)
+          const toListId = toId(evt.to?.closest('[data-list-id]')?.getAttribute('data-list-id'))
           const toPosition = evt.newIndex
           onCardMove(cardId, toListId, toPosition)
         }}

@@ -108,6 +108,38 @@ describe('個別操作の失敗: 通知を出し、盤面は消えない', () =>
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('期限日を入力してカードを追加すると、createCard に dueDate が渡る（#45）', async () => {
+    const user = userEvent.setup()
+    cardsApi.createCard.mockResolvedValue({
+      id: 99, title: '期限つき', memo: '', dueDate: '2026-12-31', completed: false, position: 1, listId: 1,
+    })
+    await renderApp()
+
+    await user.click(screen.getAllByText('＋ カードを追加')[0])
+    await user.type(screen.getByPlaceholderText('カードのタイトルを入力'), '期限つき')
+    await user.type(screen.getByTitle('期限日（任意）'), '2026-12-31')
+    await user.click(screen.getByRole('button', { name: '追加' }))
+
+    await waitFor(() => expect(cardsApi.createCard).toHaveBeenCalledWith(
+      1, { title: '期限つき', memo: '', dueDate: '2026-12-31' },
+    ))
+  })
+
+  it('期限日を入力しないでカードを追加すると、dueDate は null で渡る', async () => {
+    const user = userEvent.setup()
+    cardsApi.createCard.mockResolvedValue({
+      id: 99, title: '期限なし', memo: '', dueDate: null, completed: false, position: 1, listId: 1,
+    })
+    await renderApp()
+
+    await user.click(screen.getAllByText('＋ カードを追加')[0])
+    await user.type(screen.getByPlaceholderText('カードのタイトルを入力'), '期限なし{Enter}')
+
+    await waitFor(() => expect(cardsApi.createCard).toHaveBeenCalledWith(
+      1, { title: '期限なし', memo: '', dueDate: null },
+    ))
+  })
+
   it('リスト追加に失敗すると通知が出て、入力内容が残り、盤面も残る', async () => {
     const user = userEvent.setup()
     listsApi.createList.mockRejectedValue(new Error('HTTP 500'))

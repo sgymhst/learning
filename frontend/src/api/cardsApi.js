@@ -17,6 +17,10 @@ const ensureDeleted = (res) => {
   ensureOk(res)
 }
 
+/**
+ * @param {number} listId
+ * @param {{ title: string, memo: string, dueDate: string | null }} card dueDate は必須。渡し忘れると期限日が保存されない（#45）
+ */
 export const createCard = (listId, { title, memo, dueDate }) =>
   fetch(`${BASE}/lists/${listId}/cards`, {
     method: 'POST',
