@@ -30,12 +30,12 @@ const fixtureLists = () => [
 
 const cardElement = (id) => document.querySelector(`[data-card-id="${id}"]`)
 
-// カードをリスト間でドロップした状況を再現する。toEl は evt.to（ドロップ先の要素）
-const dropCard = async ({ cardId, toEl, newIndex = 0 }) => {
+// カードをドロップした状況を再現する。toEl は evt.to（ドロップ先）、fromEl は evt.from（ドラッグ元）
+const dropCard = async ({ cardId, toEl, newIndex = 0, fromEl, oldIndex }) => {
   const [firstSortable] = screen.getAllByTestId('sortable')
   const onEnd = onEndByElement.get(firstSortable)
   await act(async () => {
-    onEnd({ item: cardElement(cardId), to: toEl, newIndex })
+    onEnd({ item: cardElement(cardId), to: toEl, newIndex, from: fromEl, oldIndex })
   })
 }
 
@@ -320,6 +320,40 @@ describe('D&D', () => {
     expect(cardsApi.moveCard).toHaveBeenCalledWith(11, { targetListId: 2, targetPosition: 0 })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(cardElement(11)).toBe(before)
+  })
+
+  it('同じリストの同じ位置に戻したときは、API も再取得も呼ばない（#23）', async () => {
+    cardsApi.moveCard.mockResolvedValue({})
+    await renderApp()
+    const before = cardElement(11)
+    const [todoBody] = screen.getAllByTestId('sortable')
+
+    await dropCard({ cardId: 11, toEl: todoBody, fromEl: todoBody, oldIndex: 0, newIndex: 0 })
+
+    expect(cardsApi.moveCard).not.toHaveBeenCalled()
+    expect(listsApi.fetchLists).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(cardElement(11)).toBe(before)
+  })
+
+  it('同じリスト内で位置が変わったときは移動 API を呼ぶ（#23 の巻き込み防止）', async () => {
+    cardsApi.moveCard.mockResolvedValue({})
+    await renderApp()
+    const [todoBody] = screen.getAllByTestId('sortable')
+
+    await dropCard({ cardId: 11, toEl: todoBody, fromEl: todoBody, oldIndex: 0, newIndex: 1 })
+
+    await waitFor(() => expect(cardsApi.moveCard).toHaveBeenCalledWith(11, { targetListId: 1, targetPosition: 1 }))
+  })
+
+  it('別のリストへ移したときは、位置の数値が同じでも移動 API を呼ぶ（#23 の巻き込み防止）', async () => {
+    cardsApi.moveCard.mockResolvedValue({})
+    await renderApp()
+    const [todoBody, doingBody] = screen.getAllByTestId('sortable')
+
+    await dropCard({ cardId: 11, toEl: doingBody, fromEl: todoBody, oldIndex: 0, newIndex: 0 })
+
+    await waitFor(() => expect(cardsApi.moveCard).toHaveBeenCalledWith(11, { targetListId: 2, targetPosition: 0 }))
   })
 
   it('移動に成功したが再取得に失敗した場合は、作り直さず再読み込みを促す', async () => {
