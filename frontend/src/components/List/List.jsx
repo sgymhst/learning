@@ -24,6 +24,8 @@ export default function List({ list, onAddCard, onUpdateList, onDeleteList, onDe
         animation={150}
         ghostClass={styles.ghost}
         onEnd={(evt) => {
+          // 持ち上げて同じリストの同じ位置に戻しただけなら、何も変わっていないので API を呼ばない
+          if (evt.from && evt.from === evt.to && evt.oldIndex === evt.newIndex) return
           // 特定できない場合は NaN ではなく null を渡す。呼び出し側は API を呼ばずに表示を戻す
           const cardId = toId(evt.item?.dataset?.cardId)
           const toListId = toId(evt.to?.closest('[data-list-id]')?.getAttribute('data-list-id'))
