@@ -52,5 +52,6 @@ jobs:
 
       # lint は警告でも失敗する（package.json の lint スクリプトが --deny-warnings）
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build

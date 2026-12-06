@@ -11,7 +11,7 @@ function isDueSoon(dateStr) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const due = new Date(dateStr)
-  const diff = (due - today) / (1000 * 60 * 60 * 24)
+  const diff = (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
   return diff >= 0 && diff <= 2
 }
 
