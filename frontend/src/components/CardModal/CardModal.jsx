@@ -28,8 +28,9 @@ export default function CardModal({ card, onSave, onDelete, onClose }) {
         <button className={styles.closeBtn} onClick={onClose}>✕</button>
 
         <div className={styles.field}>
-          <label className={styles.label}>タイトル</label>
+          <label className={styles.label} htmlFor="card-modal-title">タイトル</label>
           <input
+            id="card-modal-title"
             className={styles.titleInput}
             type="text"
             value={title}
@@ -39,8 +40,9 @@ export default function CardModal({ card, onSave, onDelete, onClose }) {
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label}>期限日</label>
+          <label className={styles.label} htmlFor="card-modal-due-date">期限日</label>
           <input
+            id="card-modal-due-date"
             className={styles.dateInput}
             type="date"
             value={dueDate}
@@ -49,8 +51,9 @@ export default function CardModal({ card, onSave, onDelete, onClose }) {
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label}>メモ</label>
+          <label className={styles.label} htmlFor="card-modal-memo">メモ</label>
           <textarea
+            id="card-modal-memo"
             className={styles.memoInput}
             value={memo}
             onChange={e => setMemo(e.target.value)}

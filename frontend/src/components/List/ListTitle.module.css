@@ -17,9 +17,13 @@
   font-size: 14px;
   font-weight: 600;
   padding: 2px var(--space-xs);
-  border: 2px solid var(--color-primary);
+  border: 2px solid #dfe1e6;
   border-radius: var(--radius-sm);
   outline: none;
+}
+
+.input:focus {
+  border-color: var(--color-primary);
 }
 
 .deleteBtn {
