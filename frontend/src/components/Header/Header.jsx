@@ -6,7 +6,6 @@ export default function Header({ lists, onOpenCard, onError }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [isOpen, setIsOpen] = useState(false)
-  const timerRef = useRef(null)
   const wrapperRef = useRef(null)
 
   // デバウンス検索
@@ -14,20 +13,29 @@ export default function Header({ lists, onOpenCard, onError }) {
     // 空のときは検索しない。結果のクリアは入力時（handleChange）に行う
     // （effect 内で同期的に setState すると、余分な再レンダリングが起きる）
     if (!query.trim()) return
-    clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(async () => {
+    // 入力が変わる（空にする・選択して消える場合も含む）か、アンマウントされたら true になる。
+    // タイマーを止めるだけでは送信済みのリクエストは止まらず、遅れて届いた古い応答が
+    // 新しい入力の結果を上書きしたり、空の入力欄でドロップダウンを開いたりする（#75）
+    let stale = false
+    const timer = setTimeout(async () => {
       try {
         const data = await searchCards(query.trim())
+        if (stale) return
         setResults(data)
         setIsOpen(true)
       } catch {
+        // 古いクエリの失敗は、いまの入力とは関係がないので通知しない
+        if (stale) return
         setResults([])
         setIsOpen(false)
         // 「該当なし」と区別がつかなくなるため、失敗は黙って捨てずに通知する
         onError('カードの検索に失敗しました')
       }
     }, 300)
-    return () => clearTimeout(timerRef.current)
+    return () => {
+      stale = true
+      clearTimeout(timer)
+    }
   }, [query, onError])
 
   // 外側クリックで閉じる

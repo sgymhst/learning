@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Header from './Header'
@@ -109,5 +109,61 @@ describe('Header の検索', () => {
 
     await vi.waitFor(() => expect(onError).toHaveBeenCalledWith('カードの検索に失敗しました'))
     expect(screen.queryByText('該当するカードがありません')).not.toBeInTheDocument()
+  })
+})
+
+// 応答の順序をテスト側で制御するための、外から解決できる Promise
+const deferred = () => {
+  let resolve, reject
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej })
+  return { promise, resolve, reject }
+}
+
+describe('Header の検索: 古い応答の扱い（#75）', () => {
+  it('入力を消した後に古い応答が届いても、ドロップダウンを開かない', async () => {
+    const first = deferred()
+    cardsApi.searchCards.mockReturnValueOnce(first.promise)
+    const { user, input } = setup()
+
+    await user.type(input, 'a')
+    await vi.waitFor(() => expect(cardsApi.searchCards).toHaveBeenCalledWith('a'))
+    await user.clear(input)
+    await act(async () => first.resolve([card(1, '古い結果')]))
+
+    expect(input).toHaveValue('')
+    expect(screen.queryByText('古い結果')).not.toBeInTheDocument()
+  })
+
+  it('後から届いた古いクエリの応答で、新しいクエリの結果を上書きしない', async () => {
+    const forA = deferred()
+    const forAb = deferred()
+    cardsApi.searchCards.mockImplementation(q => (q === 'a' ? forA.promise : forAb.promise))
+    const { user, input } = setup()
+
+    await user.type(input, 'a')
+    await vi.waitFor(() => expect(cardsApi.searchCards).toHaveBeenCalledWith('a'))
+    await user.type(input, 'b')
+    await vi.waitFor(() => expect(cardsApi.searchCards).toHaveBeenCalledWith('ab'))
+
+    await act(async () => forAb.resolve([card(2, '新しい結果')]))
+    expect(await screen.findByText('新しい結果')).toBeInTheDocument()
+
+    await act(async () => forA.resolve([card(1, '古い結果')]))
+    expect(screen.getByText('新しい結果')).toBeInTheDocument()
+    expect(screen.queryByText('古い結果')).not.toBeInTheDocument()
+  })
+
+  it('古いクエリの検索が失敗しても、通知しない', async () => {
+    const forA = deferred()
+    cardsApi.searchCards.mockImplementation(q => (q === 'a' ? forA.promise : new Promise(() => {})))
+    const { user, input, onError } = setup()
+
+    await user.type(input, 'a')
+    await vi.waitFor(() => expect(cardsApi.searchCards).toHaveBeenCalledWith('a'))
+    await user.type(input, 'b')
+    await vi.waitFor(() => expect(cardsApi.searchCards).toHaveBeenCalledWith('ab'))
+    await act(async () => forA.reject(new Error('HTTP 500')))
+
+    expect(onError).not.toHaveBeenCalled()
   })
 })
