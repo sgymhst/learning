@@ -20,7 +20,7 @@ public class BoardListService {
 
     @Transactional(readOnly = true)
     public List<BoardList> getAllLists() {
-        return boardListRepository.findAllByOrderByPositionAsc();
+        return boardListRepository.findAllWithCardsOrderByPositionAsc();
     }
 
     public BoardList createList(String title) {
@@ -32,7 +32,7 @@ public class BoardListService {
     }
 
     public BoardList updateList(Long id, String title) {
-        BoardList list = boardListRepository.findById(id)
+        BoardList list = boardListRepository.findWithCardsById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("List not found: " + id));
         list.setTitle(title);
         return boardListRepository.save(list);
