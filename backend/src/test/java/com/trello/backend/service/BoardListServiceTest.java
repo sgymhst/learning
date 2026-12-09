@@ -71,7 +71,7 @@ class BoardListServiceTest {
 
     @Test
     void updateList_リストが存在しない場合はResourceNotFoundException() {
-        when(boardListRepository.findById(999L)).thenReturn(Optional.empty());
+        when(boardListRepository.findWithCardsById(999L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> boardListService.updateList(999L, "x"))
                 .isInstanceOf(ResourceNotFoundException.class)
@@ -84,14 +84,14 @@ class BoardListServiceTest {
     @Test
     void getAllLists_position順に並んだリストをそのまま返す() {
         List<BoardList> lists = List.of(listAt(1L, "A", 0), listAt(2L, "B", 1));
-        when(boardListRepository.findAllByOrderByPositionAsc()).thenReturn(lists);
+        when(boardListRepository.findAllWithCardsOrderByPositionAsc()).thenReturn(lists);
 
         assertThat(boardListService.getAllLists()).isSameAs(lists);
     }
 
     @Test
     void getAllLists_リストが無ければ空リストを返す() {
-        when(boardListRepository.findAllByOrderByPositionAsc()).thenReturn(List.of());
+        when(boardListRepository.findAllWithCardsOrderByPositionAsc()).thenReturn(List.of());
 
         assertThat(boardListService.getAllLists()).isEmpty();
     }
@@ -121,7 +121,7 @@ class BoardListServiceTest {
     @Test
     void updateList_titleだけを更新しpositionは変えず保存する() {
         BoardList list = listAt(1L, "旧", 2);
-        when(boardListRepository.findById(1L)).thenReturn(Optional.of(list));
+        when(boardListRepository.findWithCardsById(1L)).thenReturn(Optional.of(list));
         when(boardListRepository.save(list)).thenReturn(list);
 
         BoardList updated = boardListService.updateList(1L, "新");
