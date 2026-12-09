@@ -30,8 +30,9 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # テストは H2（インメモリ）を使うため DB の起動は不要
-      - run: ./mvnw -B test
+      # テストは H2（インメモリ）を使うため DB の起動は不要。
+      # verify はテストに加えて SpotBugs（静的解析）と JaCoCo（カバレッジ）を実行する
+      - run: ./mvnw -B verify
 
   frontend:
     name: frontend (lint / test / build)
