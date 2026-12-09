@@ -6,6 +6,8 @@ export default function Header({ lists, onOpenCard, onError }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [isOpen, setIsOpen] = useState(false)
+  // 入力してから、いま表示すべき検索の応答が返る（または失敗する）までの間 true
+  const [isLoading, setIsLoading] = useState(false)
   const wrapperRef = useRef(null)
 
   // デバウンス検索
@@ -20,13 +22,16 @@ export default function Header({ lists, onOpenCard, onError }) {
     const timer = setTimeout(async () => {
       try {
         const data = await searchCards(query.trim())
+        // 古い応答では isLoading を触らない。新しい入力の検索はまだ続いているため
         if (stale) return
         setResults(data)
+        setIsLoading(false)
         setIsOpen(true)
       } catch {
         // 古いクエリの失敗は、いまの入力とは関係がないので通知しない
         if (stale) return
         setResults([])
+        setIsLoading(false)
         setIsOpen(false)
         // 「該当なし」と区別がつかなくなるため、失敗は黙って捨てずに通知する
         onError('カードの検索に失敗しました')
@@ -52,10 +57,17 @@ export default function Header({ lists, onOpenCard, onError }) {
   const handleChange = (e) => {
     const value = e.target.value
     setQuery(value)
-    // 空にしたら前回の結果を残さない（打ち直したときに古い結果が一瞬出るのを防ぐ）
     if (!value.trim()) {
+      // 空にしたら前回の結果を残さない（打ち直したときに古い結果が一瞬出るのを防ぐ）。
+      // 検索も行われないので、検索中の表示も消す
       setResults([])
+      setIsLoading(false)
       setIsOpen(false)
+    } else {
+      // デバウンス中（300ms）と通信中を区別せず、入力した時点から応答が返るまで「検索中」を出す。
+      // 前回の結果は、新しい検索が返るまで見せない
+      setIsLoading(true)
+      setIsOpen(true)
     }
   }
 
@@ -63,6 +75,7 @@ export default function Header({ lists, onOpenCard, onError }) {
     onOpenCard(card)
     setQuery('')
     setResults([])
+    setIsLoading(false)
     setIsOpen(false)
   }
 
@@ -86,7 +99,9 @@ export default function Header({ lists, onOpenCard, onError }) {
         />
         {isOpen && (
           <div className={styles.dropdown}>
-            {results.length === 0 ? (
+            {isLoading ? (
+              <output className={styles.loading}>検索中...</output>
+            ) : results.length === 0 ? (
               <p className={styles.noResult}>該当するカードがありません</p>
             ) : (
               results.map(card => (
