@@ -96,6 +96,11 @@ Vite のプロキシ設定によりバックエンドへのリクエストは自
 cd backend
 ./mvnw test
 
+# 静的解析（SpotBugs）とカバレッジ計測（JaCoCo）も走らせる。CI はこちらを実行する
+#   カバレッジ: backend/target/site/jacoco/index.html
+#   SpotBugs: 現時点では指摘があってもビルドは落ちない（failOnError=false）。結果はコンソールに出る
+./mvnw verify
+
 # フロントエンド（DB・バックエンドの起動は不要。lint は警告 1 件でも失敗する）
 cd frontend
 npm test
