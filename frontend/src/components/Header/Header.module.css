@@ -87,9 +87,15 @@
   color: var(--color-text-subtle);
 }
 
-.noResult {
+.noResult,
+.loading {
   padding: var(--space-md);
   font-size: 14px;
   color: var(--color-text-subtle);
   text-align: center;
+}
+
+/* <output> は既定で inline のため、<p> と同じ見た目になるよう block にする */
+.loading {
+  display: block;
 }
