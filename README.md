@@ -76,6 +76,8 @@ DB_PASSWORD=<password> \
 
 `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` の**3つとも必要**。足りないと起動に失敗する。このとき Spring は未解決の `${DB_URL}` をそのまま文字列として使うため、エラーに `${DB_URL}` や `${DB_USERNAME}` という名前が出る。それが足りない環境変数。
 
+画面の URL が `http://localhost:5173` 以外の環境では、`APP_CORS_ALLOWED_ORIGINS` にその URL を指定する。指定しないと、画面からの追加・更新・削除が 403 になる。
+
 `dev` ファイルのパスワードはローカルの使い捨て DB 用で、`docker-compose.yml` と同じ値。
 
 ### 3. フロントエンド起動
