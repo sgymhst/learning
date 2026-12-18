@@ -29,7 +29,7 @@ Trello を参考にした、カードベース UI のスケジュール管理 We
 ├── frontend/          # React + Vite フロントエンド
 ├── backend/           # Spring Boot バックエンド
 ├── docs/              # 要件定義書・設計ドキュメント
-├── infra/             # AWS の環境を作る Terraform
+├── infra/             # AWS の環境を作る Terraform（bootstrap / app / test）
 ├── scripts/           # AWS へのデプロイスクリプト
 ├── docker-compose.yml # PostgreSQL 環境
 └── CLAUDE.md          # Claude Code 開発ルール
@@ -162,6 +162,30 @@ docker exec trello_db psql -U trello_user -d postgres -c "DROP DATABASE restore_
 
 ---
 
+## AWS の実行環境
+
+シドニー (ap-southeast-2) に、Terraform で作る。使うときだけ作り、終わったら消す。
+
+```mermaid
+flowchart LR
+    user["ブラウザ<br/>（許可した IP のみ）"] -->|HTTPS| nginx
+    subgraph ec2["EC2 t3.micro"]
+        nginx["Nginx<br/>Basic 認証・画面の配信"] -->|"/api/*"| app["Spring Boot"]
+    end
+    app -->|5432| rds[("RDS PostgreSQL 17<br/>非公開")]
+```
+
+| 項目 | 内容 |
+|---|---|
+| 入口 | EC2 の固定 IP。許可した IP 1 つから、自己署名の HTTPS と Basic 認証で入る |
+| DB | RDS db.t4g.micro（インターネットに非公開） |
+| デプロイ | `scripts/deploy.ps1`（S3 経由で配置し、SSM で反映） |
+
+- 構成図・ディレクトリ構成・設定値の一覧: [インフラ構成](docs/17_インフラ構成.md)
+- 作る・デプロイする・消す手順: [AWS デプロイ手順](docs/16_AWSデプロイ手順.md)
+
+---
+
 ## ドキュメント
 
 詳細は [`docs/`](docs/) ディレクトリを参照。
@@ -174,3 +198,4 @@ docker exec trello_db psql -U trello_user -d postgres -c "DROP DATABASE restore_
 | [画面一覧](docs/06_画面一覧.md) | 画面構成・ワイヤーフレーム |
 | [開発メモ](docs/13_開発メモ.md) | 実装中の気づき・メモ |
 | [AWS デプロイ手順](docs/16_AWSデプロイ手順.md) | AWS に環境を作り、デプロイして、消すまで |
+| [インフラ構成](docs/17_インフラ構成.md) | AWS の構成図・ディレクトリ構成・設定値 |
