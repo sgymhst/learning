@@ -94,14 +94,10 @@ terraform apply                  # 10 分前後
 - 固定 IP と証明書は、作り直すたびに変わります。
 - 起動スクリプトを変えても、既存の EC2 では実行し直されません。`terraform apply -replace=aws_instance.app` で作り直します。
 
-## 5. アプリの配置（手作業）
+## 5. アプリの配置
 
-スクリプト化は Issue #85 で行います。今の手順は次のとおりです。
-
-1. `app.jar` と `web/`（`frontend/dist` の中身）を artifacts バケットに置く
-2. SSM で EC2 に入り、`/opt/schedule-app/` に `aws s3 cp` / `aws s3 sync` する
-3. `chown -R app:app /opt/schedule-app`、`chmod -R a+rX /opt/schedule-app/web`
-4. `systemctl restart schedule-app`
+`scripts/deploy.ps1` で、ビルドから EC2 への反映まで行います。画面だけ・API だけの更新もできます。
+手順は [AWS デプロイ手順](../docs/16_AWSデプロイ手順.md) を見てください。
 
 ## 6. 消すとき
 

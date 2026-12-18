@@ -29,6 +29,8 @@ Trello を参考にした、カードベース UI のスケジュール管理 We
 ├── frontend/          # React + Vite フロントエンド
 ├── backend/           # Spring Boot バックエンド
 ├── docs/              # 要件定義書・設計ドキュメント
+├── infra/             # AWS の環境を作る Terraform
+├── scripts/           # AWS へのデプロイスクリプト
 ├── docker-compose.yml # PostgreSQL 環境
 └── CLAUDE.md          # Claude Code 開発ルール
 ```
@@ -171,3 +173,4 @@ docker exec trello_db psql -U trello_user -d postgres -c "DROP DATABASE restore_
 | [データ要件](docs/07_データ要件.md) | データ構造・API エンドポイント |
 | [画面一覧](docs/06_画面一覧.md) | 画面構成・ワイヤーフレーム |
 | [開発メモ](docs/13_開発メモ.md) | 実装中の気づき・メモ |
+| [AWS デプロイ手順](docs/16_AWSデプロイ手順.md) | AWS に環境を作り、デプロイして、消すまで |
