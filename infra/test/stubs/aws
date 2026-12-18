@@ -1,0 +1,7 @@
+#!/bin/bash
+# テスト用の偽 aws コマンド。`ssm get-parameter --name /x/<名前>` に /params/<名前> の中身を返す
+while [ $# -gt 0 ]; do
+  [ "$1" = --name ] && { cat "/params/${2##*/}"; exit; }
+  shift
+done
+exit 1

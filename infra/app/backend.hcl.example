@@ -1,0 +1,3 @@
+# backend.hcl という名前でコピーして使う（.gitignore 済み）。
+# バケット名は infra/bootstrap の apply 後に表示される tfstate_bucket の値。
+bucket = "schedule-app-tfstate-<アカウントID>"

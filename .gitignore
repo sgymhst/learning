@@ -1,3 +1,12 @@
 # DBバックアップ（実データを含むためコミットしない）
 backup.sql
 backup-*.sql
+
+# Terraform（state・変数ファイルには合言葉や ID が入るためコミットしない。lock ファイルはコミットする）
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+backend.hcl
+crash.log
