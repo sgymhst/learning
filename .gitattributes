@@ -1,0 +1,5 @@
+# Linux 上で実行するファイルは、Windows で checkout しても LF のままにする。
+# CRLF になると、EC2 の起動スクリプト（user_data）が動かない。
+*.sh text eol=lf
+*.tftpl text eol=lf
+infra/test/stubs/* text eol=lf

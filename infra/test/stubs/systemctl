@@ -1,0 +1,3 @@
+#!/bin/sh
+# テスト用の偽 systemctl。コンテナには systemd がないので、呼ばれたことだけを表示する
+echo "stub systemctl $*"

@@ -1,0 +1,5 @@
+# このファイルを terraform.tfvars という名前でコピーして、値を書き換える。
+# terraform.tfvars は .gitignore 済み。リポジトリは公開なので、絶対にコミットしない。
+
+basic_auth_user     = "変更してください"
+basic_auth_password = "12文字以上の長い合言葉に変更してください"
