@@ -6,20 +6,25 @@ function formatDate(dateStr) {
   return `${year}/${month}/${day}`
 }
 
-function isDueSoon(dateStr) {
-  if (!dateStr) return false
+// 今日から期限日まで何日か(過ぎていれば負)。
+// new Date('YYYY-MM-DD') は UTC の 0 時になるので、年月日を分けてローカルの日付にする(#93)
+function daysUntil(dateStr) {
+  const [year, month, day] = dateStr.split('-').map(Number)
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  const due = new Date(dateStr)
-  const diff = (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
-  return diff >= 0 && diff <= 2
+  // 夏時間がある地域では 1 日が 24 時間でないことがあるので丸める
+  return Math.round((new Date(year, month - 1, day).getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+}
+
+function isDueSoon(dateStr) {
+  if (!dateStr) return false
+  const days = daysUntil(dateStr)
+  return days >= 0 && days <= 2
 }
 
 function isOverdue(dateStr) {
   if (!dateStr) return false
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return new Date(dateStr) < today
+  return daysUntil(dateStr) < 0
 }
 
 export default function Card({ card, onDelete, onOpen, onToggleComplete }) {
