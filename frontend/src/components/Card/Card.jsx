@@ -13,7 +13,7 @@ function daysUntil(dateStr) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   // 夏時間がある地域では 1 日が 24 時間でないことがあるので丸める
-  return Math.round((new Date(year, month - 1, day) - today) / (1000 * 60 * 60 * 24))
+  return Math.round((new Date(year, month - 1, day).getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
 }
 
 function isDueSoon(dateStr) {
