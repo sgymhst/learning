@@ -60,6 +60,11 @@ jobs:
           terraform init -backend=false -input=false
           terraform validate
 
+      # mock provider を使うテスト。AWS には接続しない
+      - name: test infra/app
+        working-directory: infra/app
+        run: terraform test
+
   # EC2 の起動スクリプトをコンテナで実行して、認証・配信・保存を確かめる。AWS には接続しない
   boot-test:
     name: boot test (user_data)

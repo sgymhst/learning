@@ -93,6 +93,7 @@ terraform apply                  # 10 分前後
 - **`apply` だけではアプリは入りません。** jar と画面の配置は別の作業です（次の章）。
 - 固定 IP と証明書は、作り直すたびに変わります。
 - 起動スクリプトを変えても、既存の EC2 では実行し直されません。`terraform apply -replace=aws_instance.app` で作り直します。
+- 新しい AMI が出ても、`apply` では EC2 を作り直しません。AMI を更新するときも `terraform apply -replace=aws_instance.app` を使います。作り直した後は jar と画面が空なので、`scripts/deploy.ps1` で配置し直します。
 
 ## 5. アプリの配置
 
@@ -114,6 +115,7 @@ terraform apply                  # 10 分前後
 |---|---|---|
 | 書式と文法 | `terraform fmt -check -recursive infra` と `terraform validate`（CI で実行） | 使わない |
 | 起動スクリプト | `bash infra/test/boot-test.sh`（CI で実行。要 Docker と、ビルド済みの jar・画面） | 使わない |
+| AMI が変わっても EC2 を作り直さないこと | `terraform -chdir=infra/app test`（CI で実行。mock provider） | 使わない |
 
 起動テストは、認証・画面の配信・HTTPS への転送・書き込みと再起動後の保持・8080 が閉じていること・ファイル権限を確かめます。
 
