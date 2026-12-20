@@ -97,6 +97,15 @@ data "aws_iam_policy_document" "app" {
     actions   = ["ssm:GetParameter"]
     resources = ["arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/*"]
   }
+
+  # AmazonSSMManagedInstanceCore は GetParameter を "*" に許可する。上の Allow を絞るだけでは
+  # 効かないので、自分の接頭辞以外は明示的に拒否する(Deny は Allow より優先される)(#97)
+  statement {
+    sid           = "DenyOtherParameters"
+    effect        = "Deny"
+    actions       = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath", "ssm:GetParameterHistory"]
+    not_resources = ["arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter${local.ssm_prefix}/*"]
+  }
 }
 
 resource "aws_iam_role_policy" "app" {

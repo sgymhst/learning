@@ -64,7 +64,7 @@ flowchart LR
 3. Spring Boot は `127.0.0.1` で待ち受けるので、8080 は外から届かない
 4. セキュリティグループ：RDS は EC2 からの 5432 だけ（公開もしない）
 
-そのほか：EC2 は IMDSv2 必須・ディスク暗号化・22 番は閉じる。EC2 の権限は artifacts の読み取り、`/schedule-app/*` のパラメータの読み取り、Session Manager だけ。DB パスワードは tfstate に残しません。
+そのほか：EC2 は IMDSv2 必須・ディスク暗号化・22 番は閉じる。EC2 の権限は artifacts の読み取り、`/schedule-app/*` のパラメータの読み取り、Session Manager だけ（Session Manager 用の管理ポリシーは全パラメータの読み取りを許すので、`/schedule-app/*` 以外は Deny している）。DB パスワードは tfstate に残しません。
 
 ## 4. 使い方
 
