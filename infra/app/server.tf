@@ -151,6 +151,13 @@ resource "aws_instance" "app" {
     aws_iam_role_policy_attachment.app_ssm,
     aws_route_table_association.public,
   ]
+
+  # AMI は「最新版」を引いているので、AWS が新しい AMI を出すと値が変わる。
+  # 無関係な apply で EC2 が作り直され、配置した jar と画面が消えないようにする。
+  # AMI を更新するときは -replace=aws_instance.app で明示的に作り直す(#96)。
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
 # 止めて起動し直しても変わらない固定 IP。ブラウザで開く宛先になる
